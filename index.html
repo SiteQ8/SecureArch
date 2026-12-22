@@ -94,7 +94,7 @@ a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset:
 textarea.field { min-height: 84px; resize: vertical; }
 .scroll { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--edge) transparent; }
 #component-list { padding: 4px 8px 16px; }
-.group-name { padding: 16px 8px 6px; color: var(--soft); font-weight: 400; font-size: .8125rem; }
+.group-name, #component-list .none { padding: 16px 8px 6px; color: var(--soft); font-weight: 400; font-size: .8125rem; }
 .part { display: flex; align-items: center; gap: 12px; width: 100%; padding: 7px 8px; border: 0; border-radius: 6px; background: none; text-align: left; cursor: grab; }
 .part:hover { background: var(--raised); }
 .part:active { cursor: grabbing; }
@@ -119,7 +119,7 @@ textarea.field { min-height: 84px; resize: vertical; }
 .zone.dmz, .pick.dmz { --z: var(--dmz); --z-line: var(--dmz-line); --z-ink: var(--dmz-ink); }
 .zone.internal, .pick.internal { --z: var(--internal); --z-line: var(--internal-line); --z-ink: var(--internal-ink); }
 .zone.cloud, .pick.cloud { --z: var(--cloud); --z-line: var(--cloud-line); --z-ink: var(--cloud-ink); }
-.zone-name { padding: 10px 14px; font-weight: 600; font-size: .875rem; line-height: 1.3; }
+.zone-name { padding: 10px 14px; font-weight: 600; font-size: calc(.875rem * min(var(--t, 1), 1.5)); line-height: 1.3; }
 .zone.selected { outline: 2px solid var(--accent); outline-offset: 2px; }
 .grip { position: absolute; right: 0; bottom: 0; width: 24px; height: 24px; cursor: nwse-resize; touch-action: none; }
 .grip::after { content: ''; position: absolute; right: 5px; bottom: 5px; width: 9px; height: 9px; border-right: 2px solid var(--z-ink); border-bottom: 2px solid var(--z-ink); }
@@ -130,21 +130,21 @@ textarea.field { min-height: 84px; resize: vertical; }
 .tile .icon { width: 34px; height: 34px; stroke-width: 1.5; }
 .node:is(.selected, :focus-visible) .tile { outline: 3px solid var(--accent); outline-offset: 2px; }
 .node.from .tile { outline: 3px dashed var(--accent); outline-offset: 2px; }
-.count { position: absolute; right: -9px; top: -9px; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 6px; font-weight: 600; font-size: .8125rem; line-height: 24px; text-align: center; background: var(--r); color: var(--on-risk); }
+.count { position: absolute; right: -9px; top: -9px; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 6px; font-weight: 600; font-size: .8125rem; line-height: 24px; text-align: center; background: var(--r); color: var(--on-risk); transform: scale(min(var(--t, 1), 1.5)); transform-origin: 0 100%; }
 .critical { --r: var(--critical); }
 .high { --r: var(--high); }
 .medium { --r: var(--medium); }
 .low { --r: var(--low); }
 .port { position: absolute; left: 50%; bottom: -8px; width: 16px; height: 16px; margin-left: -8px; padding: 0; border: 3px solid var(--pen); border-radius: 50%; background: var(--accent); cursor: crosshair; opacity: 0; }
 .node:hover .port, .node.selected .port, .port:focus-visible { opacity: 1; }
-.label { position: absolute; left: 50%; top: 70px; width: 128px; margin-left: -64px; font-size: .8125rem; line-height: 1.35; text-align: center; text-wrap: balance; overflow-wrap: break-word; pointer-events: none; }
+.label { position: absolute; left: 50%; top: 70px; width: calc(128px * var(--t, 1)); margin-left: calc(-64px * var(--t, 1)); font-size: calc(.8125rem * var(--t, 1)); line-height: 1.35; text-align: center; text-wrap: balance; overflow-wrap: break-word; pointer-events: none; }
 
 .wire { fill: none; stroke: var(--wire); stroke-width: 1.75; }
 .wire.open { stroke-dasharray: 6 5; }
 .wire.bad { stroke: var(--alarm); }
 .wire.selected { stroke: var(--accent); stroke-width: 3; }
 .hit { fill: none; stroke: transparent; stroke-width: 16; pointer-events: stroke; cursor: pointer; }
-.tag { pointer-events: none; }
+.tag { pointer-events: none; transform: scale(var(--t, 1)); transform-box: fill-box; transform-origin: center; }
 .tag rect { fill: var(--deep); }
 .tag text { fill: var(--ink); font: 400 12px var(--sans); }
 .legend { position: absolute; left: 16px; bottom: 16px; z-index: 5; display: flex; gap: 6px 20px; padding: 7px 12px; border-radius: 6px; background: var(--deep); color: var(--soft); font-size: .8125rem; }
@@ -207,10 +207,10 @@ td.dim, .dim { color: var(--soft); }
 .sheet h2 { font-size: 1.3125rem; }
 .sheet p { margin-top: 6px; color: var(--soft); }
 .picks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-block: 20px; }
-.pick { display: block; padding: 14px 16px; border: 1.5px solid var(--z-line); border-radius: 6px; background: var(--z); color: var(--z-ink); text-align: left; }
-.pick b { display: block; font-weight: 600; }
+.pick { display: flex; flex-direction: column; justify-content: flex-start; padding: 14px 16px; border: 1.5px solid var(--z-line); border-radius: 6px; background: var(--z); color: var(--z-ink); text-align: left; }
+.pick b { font-weight: 600; }
 .pick:hover { border-color: var(--z-ink); }
-.toast { position: fixed; left: 50%; bottom: 56px; z-index: 30; padding: 11px 20px; border-radius: 6px; background: var(--tile); color: var(--pen); font-weight: 600; transform: translateX(-50%); }
+.toast { position: fixed; left: 50%; bottom: 56px; z-index: 30; width: max-content; max-width: calc(100vw - 32px); padding: 11px 20px; border-radius: 6px; background: var(--tile); color: var(--pen); font-weight: 600; transform: translateX(-50%); }
 
 @media (max-width: 1240px) {
   .designer { grid-template-columns: 232px minmax(0, 1fr) 264px; }
@@ -228,6 +228,7 @@ td.dim, .dim { color: var(--soft); }
   .library-head { border-bottom: 0; padding-bottom: 8px; }
   #component-list { display: flex; gap: 6px; padding: 0 12px 16px; overflow: auto hidden; }
   .group-name { display: none; }
+  #component-list .none { padding: 8px 4px; }
   .part { flex: none; width: 104px; flex-direction: column; gap: 6px; padding: 10px 6px; text-align: center; }
   .part small { display: none; }
   .part .icon { width: 44px; height: 44px; padding: 9px; }
@@ -250,7 +251,13 @@ td.dim, .dim { color: var(--soft); }
   .stride tr { padding-block: 16px; border-bottom: 1px solid var(--line); }
   .stride tbody th { width: auto; padding-bottom: 10px; }
   .stride ul { grid-template-columns: minmax(0, 1fr); }
-  .wide table { min-width: 640px; }
+  .figures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 12px; }
+  .figures dt { font-size: .875rem; }
+  .wide thead { display: none; }
+  .wide tr { display: block; padding-block: 14px; border-bottom: 1px solid var(--line); }
+  .wide th, .wide td { display: block; padding: 0; border: 0; }
+  .wide td { display: grid; grid-template-columns: 8.5em minmax(0, 1fr); gap: 12px; padding-top: 4px; }
+  .wide td::before { content: attr(data-l); color: var(--soft); font-weight: 400; }
   .status { padding-inline: 16px; }
 }
 </style>
@@ -370,16 +377,16 @@ td.dim, .dim { color: var(--soft); }
 const COMPONENTS = {
   Network: [
     { id: 'firewall', name: 'Firewall', desc: 'Filters by address and port', risk: 'medium', controls: ['Access lists', 'Deny by default'], threats: [['Address spoofing', 'S'], ['Denial of service', 'D']] },
-    { id: 'waf', name: 'WAF', desc: 'Filters web requests', risk: 'medium', controls: ['OWASP rule set', 'Rules kept up to date'], threats: [['SQL injection', 'T'], ['Cross site scripting', 'T'], ['Cross site request forgery', 'S']] },
+    { id: 'waf', name: 'WAF', desc: 'Filters web requests', risk: 'medium', controls: ['OWASP rule set', 'Rules kept up to date'], threats: [['SQL injection', 'T'], ['Cross-site scripting', 'T'], ['Cross-site request forgery', 'S']] },
     { id: 'ids', name: 'IDS or IPS', desc: 'Detects intrusions', risk: 'low', controls: ['Tuned signatures', 'Alerts sent to the SIEM'], threats: [['Evasion of its rules', 'R'], ['A flood of false alerts', 'D']] },
     { id: 'loadbalancer', name: 'Load balancer', desc: 'Spreads the traffic', risk: 'medium', controls: ['Rate limits', 'TLS'], threats: [['Denial of service', 'D'], ['Traffic amplification', 'D']] },
-    { id: 'vpn', name: 'VPN gateway', desc: 'An encrypted tunnel', risk: 'low', controls: ['TLS 1.3', 'Multi factor sign in'], threats: [['Interception on the path', 'I'], ['Weak ciphers', 'I']] },
+    { id: 'vpn', name: 'VPN gateway', desc: 'An encrypted tunnel', risk: 'low', controls: ['TLS 1.3', 'Multi-factor sign-in'], threats: [['Interception on the path', 'I'], ['Weak ciphers', 'I']] },
     { id: 'router', name: 'Router', desc: 'Routes between networks', risk: 'high', controls: ['Signed routes (RPKI)', 'Static ARP entries'], threats: [['Route hijacking', 'S'], ['ARP spoofing', 'S']] },
   ],
   Compute: [
-    { id: 'webserver', name: 'Web server', desc: 'Serves the site', risk: 'high', controls: ['Content security policy', 'HSTS', 'TLS'], threats: [['Remote code execution', 'E'], ['File inclusion', 'I'], ['Server side request forgery', 'I']] },
+    { id: 'webserver', name: 'Web server', desc: 'Serves the site', risk: 'high', controls: ['Content security policy', 'HSTS', 'TLS'], threats: [['Remote code execution', 'E'], ['File inclusion', 'I'], ['Server-side request forgery', 'I']] },
     { id: 'appserver', name: 'Application server', desc: 'The business logic', risk: 'high', controls: ['Signed tokens', 'Roles and permissions'], threats: [['Access to records of others', 'I'], ['Injection', 'T'], ['Authentication bypass', 'SE']] },
-    { id: 'apigateway', name: 'API gateway', desc: 'One door for the interfaces', risk: 'medium', controls: ['OAuth 2.0', 'Rate limits'], threats: [['Authentication bypass', 'SE'], ['Abuse of its limits', 'D']] },
+    { id: 'apigateway', name: 'API gateway', desc: 'One door for all the APIs', risk: 'medium', controls: ['OAuth 2.0', 'Rate limits'], threats: [['Authentication bypass', 'SE'], ['Abuse of its limits', 'D']] },
     { id: 'container', name: 'Container', desc: 'Docker or Kubernetes', risk: 'high', controls: ['Seccomp profile', 'No root user'], threats: [['Container escape', 'E'], ['Privilege escalation', 'E']] },
     { id: 'function', name: 'Function', desc: 'Serverless code', risk: 'medium', controls: ['A role for each function', 'Private network'], threats: [['Injection', 'T'], ['Denial of service', 'D']] },
   ],
@@ -388,22 +395,22 @@ const COMPONENTS = {
     { id: 'cache', name: 'Cache', desc: 'Data held in memory', risk: 'high', controls: ['Authentication', 'TLS'], threats: [['Exposed data', 'I'], ['Injection', 'T']] },
     { id: 'objectstore', name: 'Object store', desc: 'Files and images', risk: 'high', controls: ['Bucket policy', 'Encryption at rest'], threats: [['Public exposure', 'I'], ['Wrong access list', 'I']] },
     { id: 'backup', name: 'Backup store', desc: 'Copies to recover from', risk: 'medium', controls: ['Encryption at rest', 'Copies nobody can change'], threats: [['Theft of the copies', 'I'], ['Copies without encryption', 'I']] },
-    { id: 'secrets', name: 'Secret manager', desc: 'Keys and passwords', risk: 'critical', controls: ['Hardware protected keys', 'Rotation'], threats: [['Leaked keys', 'I'], ['Too many permissions', 'E']] },
+    { id: 'secrets', name: 'Secret manager', desc: 'Keys and passwords', risk: 'critical', controls: ['Hardware-protected keys', 'Rotation'], threats: [['Leaked keys', 'I'], ['Too many permissions', 'E']] },
   ],
   Identity: [
-    { id: 'idp', name: 'Identity provider', desc: 'Single sign on', risk: 'critical', controls: ['Multi factor sign in', 'PKCE'], threats: [['Forged tokens', 'S'], ['Session hijacking', 'S']] },
+    { id: 'idp', name: 'Identity provider', desc: 'Single sign-on', risk: 'critical', controls: ['Multi-factor sign-in', 'PKCE'], threats: [['Forged tokens', 'S'], ['Session hijacking', 'S']] },
     { id: 'mfa', name: 'MFA service', desc: 'The second factor', risk: 'medium', controls: ['Passkeys (FIDO2)'], threats: [['SIM swap', 'S'], ['Phishing of the code', 'S']] },
-    { id: 'pam', name: 'Privileged access', desc: 'Accounts of administrators', risk: 'critical', controls: ['Access for a limited time', 'Recorded sessions'], threats: [['Privilege escalation', 'E'], ['Accounts it does not know', 'R']] },
+    { id: 'pam', name: 'Privileged access', desc: 'Administrator accounts', risk: 'critical', controls: ['Access for a limited time', 'Recorded sessions'], threats: [['Privilege escalation', 'E'], ['Accounts it does not know of', 'R']] },
   ],
   Outside: [
     { id: 'internet', name: 'Internet', desc: 'Ground you do not control', risk: 'critical', controls: ['A filtered edge'], threats: [['Attacks from outside', 'STRIDE']] },
-    { id: 'client', name: 'Browser', desc: 'What the customer uses', risk: 'medium', controls: ['Content security policy', 'HTTPS'], threats: [['Cross site scripting', 'T'], ['Phishing', 'S'], ['Session theft', 'S']] },
+    { id: 'client', name: 'Browser', desc: 'What the customer uses', risk: 'medium', controls: ['Content security policy', 'HTTPS'], threats: [['Cross-site scripting', 'T'], ['Phishing', 'S'], ['Session theft', 'S']] },
     { id: 'mobile', name: 'Mobile app', desc: 'iOS or Android', risk: 'high', controls: ['Certificate pinning', 'Checks while it runs'], threats: [['Reverse engineering', 'I'], ['Jailbroken phones', 'E']] },
-    { id: 'thirdparty', name: 'Partner API', desc: 'A service of a third party', risk: 'high', controls: ['Vetting', 'The least data it needs'], threats: [['A compromised supplier', 'T'], ['Data leak', 'I']] },
+    { id: 'thirdparty', name: 'Partner API', desc: 'A third-party service', risk: 'high', controls: ['Vetting', 'The least data it needs'], threats: [['A compromised supplier', 'T'], ['Data leak', 'I']] },
   ],
   Monitoring: [
-    { id: 'siem', name: 'SIEM', desc: 'Reads events together', risk: 'low', controls: ['Correlation rules'], threats: [['Forged log entries', 'T'], ['Blind spots', 'R']] },
-    { id: 'soar', name: 'SOAR', desc: 'Responds by itself', risk: 'low', controls: ['Approved playbooks'], threats: [['Acting on a false alert', 'D']] },
+    { id: 'siem', name: 'SIEM', desc: 'Correlates the events', risk: 'low', controls: ['Correlation rules'], threats: [['Forged log entries', 'T'], ['Blind spots', 'R']] },
+    { id: 'soar', name: 'SOAR', desc: 'Automates the response', risk: 'low', controls: ['Approved playbooks'], threats: [['Acting on a false alert', 'D']] },
     { id: 'waf_monitor', name: 'Log store', desc: 'Collects the logs', risk: 'medium', controls: ['Storage nobody can rewrite'], threats: [['Tampering with logs', 'T'], ['Deleted logs', 'R']] },
   ],
 };
@@ -452,16 +459,16 @@ const STRIDE = [
 ];
 const WEAKNESSES = {
   internet: [['Input from outside that nothing checks', 'critical', 'Validate it at the first component that receives it']],
-  webserver: [['Server side request forgery', 'high', 'Allow only known destinations, and turn redirects off'], ['Path traversal and file inclusion', 'medium', 'Check the input, and keep the service inside its own folder']],
+  webserver: [['Server-side request forgery', 'high', 'Allow only known destinations, and turn redirects off'], ['Path traversal and file inclusion', 'medium', 'Check the input, and keep the service inside its own folder']],
   apigateway: [['Broken object level authorization', 'high', 'Check on every request that the caller owns the object']],
   container: [['Escape from a container with too many rights', 'high', 'Run it without root, with a seccomp profile']],
-  database: [['SQL injection', 'critical', 'Parameterized queries, and a rule in the WAF'], ['Records stored without encryption', 'high', 'Encrypt them with AES-256']],
-  idp: [['Leaked OAuth tokens', 'high', 'Short lived tokens, and PKCE']],
+  database: [['SQL injection', 'critical', 'Parameterized queries, and a rule in the WAF'], ['Records stored without encryption', 'high', 'Encrypt them with <span class="keep">AES-256</span>']],
+  idp: [['Leaked OAuth tokens', 'high', 'Short-lived tokens, and PKCE']],
 };
 const has = (...types) => state.nodes.some((n) => types.includes(n.type));
 // what a drawing can show about each control: true, false, or null when a drawing cannot show it
 const CONTROLS = [
-  { name: 'Multi factor authentication', ref: 'NIST SP 800-63B', to: ['idp', 'vpn', 'pam'], seen: () => has('mfa') },
+  { name: 'Multi-factor authentication', ref: 'NIST SP 800-63B', to: ['idp', 'vpn', 'pam'], seen: () => has('mfa') },
   { name: 'Encryption at rest', ref: 'ISO 27001 A.8.24', to: ['database', 'cache', 'objectstore', 'backup', 'secrets'], seen: () => null },
   { name: 'Encryption in transit', ref: 'NIST SP 800-52', all: 'Every connection', seen: () => state.connections.length > 0 && state.connections.every((c) => c.encrypted) },
   { name: 'Network segmentation', ref: 'CIS Safeguard 12.2', all: 'Every component', seen: () => new Set(state.nodes.map((n) => n.zone).filter(Boolean)).size > 1 },
@@ -485,6 +492,7 @@ const zoneName = (id) => (ZONES.find((z) => z.id === id) || {}).name || 'None';
 const LETTERS = Object.fromEntries(PARTS.flatMap((p) => p.threats));
 // threats of files saved before the names were written out in full
 const OLD = { S: /spoof|session|auth|token|sim swap|phish|hijack|csrf/i, T: /tamper|sqli|inject|xss|supply/i, R: /blind|delet|evasion|shadow/i, I: /leak|expos|dump|lfi|ssrf|idor|theft|mitm|cipher|encrypt|reverse|acl/i, D: /dos|flood|amplif|rate|false/i, E: /escal|escape|priv|bypass|rce|permission|jailbreak/i };
+const renew = (t) => t.replace(/^(Cross|Server) (site|side) /, '$1-$2 ').replace(/^Accounts it does not know$/, '$& of');
 const letters = (t) => LETTERS[t] || (/^all external/i.test(t) ? 'STRIDE' : Object.keys(OLD).filter((k) => OLD[k].test(t)).join('') || 'T');
 
 let toastTimer;
@@ -502,7 +510,7 @@ function drawLibrary() {
   $('component-list').innerHTML = Object.entries(COMPONENTS).map(([group, items]) => {
     const shown = items.filter((p) => !q || (p.name + ' ' + p.desc + ' ' + group).toLowerCase().includes(q));
     return shown.length ? '<h3 class="group-name">' + group + '</h3>' + shown.map((p) => '<button type="button" class="part" draggable="true" data-type="' + p.id + '">' + icon(p.id) + '<span><b>' + p.name + '</b><small>' + p.desc + '</small></span></button>').join('') : '';
-  }).join('') || '<p class="group-name">Nothing by that name.</p>';
+  }).join('') || '<p class="none">Nothing by that name.</p>';
 }
 $('comp-search').addEventListener('input', drawLibrary);
 $('component-list').addEventListener('dragstart', (e) => { const b = e.target.closest('.part'); if (b) { e.dataTransfer.setData('text/plain', b.dataset.type); e.dataTransfer.effectAllowed = 'copy'; } });
@@ -536,7 +544,7 @@ function drawNode(n) {
   box.id = 'node-' + n.id; box.tabIndex = 0; box.setAttribute('role', 'button');
   box.setAttribute('aria-label', n.name + ', ' + n.risk + ' risk, ' + many(n.threats.length, 'threat'));
   box.style.left = n.x + 'px'; box.style.top = n.y + 'px';
-  box.innerHTML = '<div class="tile">' + icon(n.type) + (n.risk === 'low' ? '' : '<b class="count ' + n.risk + '" title="' + many(n.threats.length, 'threat') + ', ' + n.risk + ' risk">' + n.threats.length + '</b>') +
+  box.innerHTML = '<div class="tile">' + icon(n.type) + '<b class="count ' + n.risk + '" title="' + many(n.threats.length, 'threat') + ', ' + n.risk + ' risk">' + n.threats.length + '</b>' +
     '<button type="button" class="port" tabindex="-1" aria-label="Connect from here" title="Connect from here"></button></div><div class="label">' + esc(n.name) + '</div>';
   if (old) old.replaceWith(box); else world.appendChild(box);
 
@@ -590,7 +598,7 @@ function drawConnections() {
     list.sort((p, q) => p.key - q.key).forEach((p, i) => {
       const d = 32 + (i - (list.length - 1) / 2) * step;
       p.x = side === 'left' ? n.x - 2 : side === 'right' ? n.x + 66 : n.x + d;
-      p.y = side === 'top' ? n.y - 2 : side === 'bottom' ? n.y + 66 + (find(id).name ? 24 : 0) : n.y + d;
+      p.y = side === 'top' ? n.y - 2 : side === 'bottom' ? n.y + 66 + (find(id).name ? 24 * big : 0) : n.y + d;
     });
   });
   lines.forEach(({ c, flat, p, q }) => {
@@ -695,11 +703,17 @@ function setTool(t) {
   canvas.style.cursor = t === 'connect' ? 'crosshair' : ''; status();
 }
 $('tool-select').onclick = () => setTool('select');
-$('tool-connect').onclick = () => setTool('connect');
+$('tool-connect').onclick = () => { setTool('connect'); if (innerWidth <= 960) toast($('status-tool').textContent); };
 $('tool-zone').onclick = () => $('zone-sheet').showModal();
 $('tool-delete').onclick = () => (view.selected ? remove() : toast('Nothing is selected'));
 $('tool-fit').onclick = fit;
-function apply() { world.style.transform = 'translate(' + view.x + 'px,' + view.y + 'px) scale(' + view.zoom + ')'; $('zoom-label').textContent = Math.round(view.zoom * 100) + '%'; drawMap(); }
+// how much larger the words are drawn than the parts, when the drawing is made small
+let big = 1;
+function apply() {
+  const t = Math.min(1.75, Math.max(1, .8 / view.zoom));
+  if (t !== big) { big = t; world.style.setProperty('--t', t); drawConnections(); }
+  world.style.transform = 'translate(' + view.x + 'px,' + view.y + 'px) scale(' + view.zoom + ')'; $('zoom-label').textContent = Math.round(view.zoom * 100) + '%'; drawMap();
+}
 function zoomAt(f, cx, cy) {
   const z = Math.min(3, Math.max(.2, view.zoom * f));
   view.x = cx - (cx - view.x) * (z / view.zoom); view.y = cy - (cy - view.y) * (z / view.zoom); view.zoom = z; apply();
@@ -781,7 +795,7 @@ function drawThreats() {
 }
 
 /* ---------- the report, on the page and in the file ---------- */
-const table = (head, rows, none) => rows.length ? '<div class="wide"><table><thead><tr>' + head.map((h) => '<th scope="col">' + h + '</th>').join('') + '</tr></thead><tbody>' + rows.map((r) => '<tr>' + r.join('') + '</tr>').join('') + '</tbody></table></div>' : '<p class="lead">' + none + '</p>';
+const table = (head, rows, none) => rows.length ? '<div class="wide"><table><thead><tr>' + head.map((h) => '<th scope="col">' + h + '</th>').join('') + '</tr></thead><tbody>' + rows.map((r) => '<tr>' + r.map((c, i) => c.replace(/^<td/, '<td data-l="' + head[i] + '"')).join('') + '</tr>').join('') + '</tbody></table></div>' : '<p class="lead">' + none + '</p>';
 const td = (v, cls) => '<td' + (cls ? ' class="' + cls + '"' : '') + '>' + v + '</td>';
 function reportTables() {
   const nodes = [...state.nodes].sort((a, b) => RISKS.indexOf(a.risk) - RISKS.indexOf(b.risk));
@@ -811,7 +825,7 @@ $('btn-save').onclick = () => { give('architecture.secarch.json', JSON.stringify
 // a file can come from anywhere, so only what is known is taken from it
 function open(data) {
   const id = (v) => String(v).replace(/[^\w-]/g, ''), num = (v, d) => (Number.isFinite(+v) ? +v : d), list = (v) => (Array.isArray(v) ? v : []), words = (v) => list(v).map(String).slice(0, 20);
-  const nodes = list(data.nodes).filter((n) => n && part(n.type)).map((n) => ({ id: id(n.id), type: n.type, name: String(n.name || part(n.type).name), x: num(n.x, 0), y: num(n.y, 0), zone: ZONES.some((z) => z.id === n.zone) ? n.zone : null, risk: RISKS.includes(n.risk) ? n.risk : 'medium', notes: String(n.notes || ''), controls: words(n.controls), threats: words(n.threats) }));
+  const nodes = list(data.nodes).filter((n) => n && part(n.type)).map((n) => ({ id: id(n.id), type: n.type, name: String(n.name || part(n.type).name), x: num(n.x, 0), y: num(n.y, 0), zone: ZONES.some((z) => z.id === n.zone) ? n.zone : null, risk: RISKS.includes(n.risk) ? n.risk : 'medium', notes: String(n.notes || ''), controls: words(n.controls), threats: words(n.threats).map(renew) }));
   const known = new Set(nodes.map((n) => n.id));
   const connections = list(data.connections).map((c) => ({ id: id(c.id), from: id(c.from), to: id(c.to), protocol: String(c.protocol || ''), encrypted: !!c.encrypted, trusted: c.trusted !== false })).filter((c) => known.has(c.from) && known.has(c.to));
   const zones = list(data.zones).filter((z) => z && ZONES.some((k) => k.id === z.type)).map((z) => ({ id: id(z.id), type: z.type, x: num(z.x, 0), y: num(z.y, 0), w: Math.max(140, num(z.w, 300)), h: Math.max(110, num(z.h, 200)) }));
@@ -826,7 +840,7 @@ $('btn-load').onclick = () => {
   i.click();
 };
 $('btn-export').onclick = () => {
-  give('secure-architecture-report.html', '<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Security architecture report</title>\n<style>\n:root{--critical:#a3231a;--high:#9a4b00;--medium:#6f5a00;--low:#1f6b45}\nbody{margin:0;padding:40px 24px 64px;background:#fdfcf8;color:#1d1d38;font:16px/1.6 system-ui,"Segoe UI",Roboto,Arial,sans-serif}main{max-width:1080px;margin:0 auto}\nh1{margin:0;font-size:30px;line-height:1.3}h3{margin:44px 0 0;font-size:21px}.lead{margin:8px 0 0;color:#55557a}\ntable{width:100%;margin-top:14px;border-collapse:collapse;font-size:15px}th,td{padding:11px 22px 11px 0;border-bottom:1px solid #d9d7e6;text-align:left;vertical-align:top}thead th{color:#55557a;font-weight:400}tr{break-inside:avoid}\n.r{font-weight:700}.critical{color:var(--critical)}.high{color:var(--high)}.medium{color:var(--medium)}.low{color:var(--low)}.no{color:var(--critical);font-weight:700}.dim{color:#55557a}.keep{white-space:nowrap}footer{margin-top:48px;padding-top:16px;border-top:1px solid #d9d7e6;color:#55557a;font-size:14px}\n</style><\/head><body><main>\n<h1>Security architecture report</h1>\n<p class="lead">' + today() + ', ' + many(state.nodes.length, 'component') + ', ' + many(state.connections.length, 'connection') + '</p>\n' + reportTables() + '\n<footer>Made with SecureArch 1.0.0. The threats and weaknesses are those usual for each type of component, and the design was not scanned.</footer>\n</main><\/body><\/html>', 'text/html');
+  give('secure-architecture-report.html', '<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Security architecture report</title>\n<style>\n:root{--critical:#a3231a;--high:#9a4b00;--medium:#6f5a00;--low:#1f6b45}\nbody{margin:0;padding:40px 24px 64px;background:#fdfcf8;color:#1d1d38;font:16px/1.6 system-ui,"Segoe UI",Roboto,Arial,sans-serif}main{max-width:1080px;margin:0 auto}\nh1{margin:0;font-size:30px;line-height:1.3}h3{margin:44px 0 0;font-size:21px}.lead{margin:8px 0 0;color:#55557a}\ntable{width:100%;margin-top:14px;border-collapse:collapse;font-size:15px}th,td{padding:11px 22px 11px 0;border-bottom:1px solid #d9d7e6;text-align:left;vertical-align:top}thead th{color:#55557a;font-weight:400}tr{break-inside:avoid}\n.r{font-weight:700}.critical{color:var(--critical)}.high{color:var(--high)}.medium{color:var(--medium)}.low{color:var(--low)}.no{color:var(--critical);font-weight:700}.dim{color:#55557a}.keep{white-space:nowrap}footer{margin-top:48px;padding-top:16px;border-top:1px solid #d9d7e6;color:#55557a;font-size:14px}h3{break-after:avoid}\n@media screen and (max-width:640px){body{padding:24px 16px 48px}h1{font-size:25px}thead{display:none}tr{display:block;padding:12px 0;border-bottom:1px solid #d9d7e6}th,td{display:block;padding:0;border:0}td{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:12px;padding-top:3px}td::before{content:attr(data-l);color:#55557a;font-weight:400}}\n@media print{body{padding:0;background:none;font-size:11pt}table{font-size:10pt}@page{margin:16mm}}\n</style><\/head><body><main>\n<h1>Security architecture report</h1>\n<p class="lead">' + today() + ', ' + many(state.nodes.length, 'component') + ', ' + many(state.connections.length, 'connection') + '</p>\n' + reportTables() + '\n<footer>Made with SecureArch 1.0.0. The threats and weaknesses are those usual for each type of component, and the design was not scanned.</footer>\n</main><\/body><\/html>', 'text/html');
   toast('Report saved to a file');
 };
 

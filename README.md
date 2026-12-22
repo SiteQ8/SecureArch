@@ -9,7 +9,7 @@
 
 # SecureArch
 
-SecureArch is a drawing board in the browser for anyone planning a system. Place the components in their zones and connect them, and it lists the threats they face and writes a risk report. It is one HTML file with no dependencies and no server, and nothing you draw leaves your machine.
+SecureArch is a drawing board in the browser for anyone planning a system. Place the components in their zones and connect them, and it lists the threats they face and writes a risk report. The tool is one HTML file with no dependencies and no server, and nothing you draw leaves your machine.
 
 Open it at **https://siteq8.github.io/SecureArch/**
 
@@ -58,7 +58,7 @@ Drag the empty canvas to move it. It works on a phone too.
 
 ## Run it yourself
 
-Download `index.html` and open it. Or clone the repository:
+Clone the repository and open `index.html`, or serve the folder:
 
 ```
 git clone https://github.com/SiteQ8/SecureArch.git
@@ -141,6 +141,6 @@ The [About page](https://siteq8.github.io/SecureArch/about/) shows where each of
 </div>
 <!-- /about -->
 
-## License
+## Licence
 
 MIT. See [LICENSE](LICENSE).
