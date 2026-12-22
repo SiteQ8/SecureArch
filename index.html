@@ -1,1777 +1,885 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SecureArch — Security Architecture Design Tool</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SecureArch: draw a secure architecture in the browser</title>
+<meta name="description" content="Place components in zones, connect them, and read the threats and the risk report of the design. One HTML file, and nothing you draw leaves your browser.">
+<meta name="author" content="Ali AlEnezi">
+<link rel="canonical" href="https://siteq8.github.io/SecureArch/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="SecureArch: draw a secure architecture in the browser">
+<meta property="og:description" content="Place components in zones, connect them, and read the threats and the risk report of the design.">
+<meta property="og:url" content="https://siteq8.github.io/SecureArch/">
+<link rel="icon" type="image/svg+xml" href="about/mark.svg">
 <style>
+/* An indigo table with ivory tiles on it. The colour of a surface is its zone, and the colour of a number is a risk. */
+@font-face { font-family: 'Alexandria'; font-weight: 400; font-display: swap; src: url('about/fonts/alexandria-latin-400.woff2') format('woff2'); }
+@font-face { font-family: 'Alexandria'; font-weight: 600; font-display: swap; src: url('about/fonts/alexandria-latin-600.woff2') format('woff2'); }
 :root {
-  --bg-0: #080b0f;
-  --bg-1: #0d1117;
-  --bg-2: #141b24;
-  --bg-3: #1c2633;
-  --border: #1e2d3d;
-  --accent: #00d4aa;
-  --accent-dim: rgba(0,212,170,0.12);
-  --accent-2: #ff6b35;
-  --accent-3: #6c8ebf;
-  --text-1: #e4eaf1;
-  --text-2: #7a9ab8;
-  --text-3: #3d5268;
-  --red: #ff4757;
-  --yellow: #ffa502;
-  --green: #2ed573;
-  --purple: #a55eea;
-  --zone-external: rgba(255,71,87,0.08);
-  --zone-dmz: rgba(255,165,2,0.08);
-  --zone-internal: rgba(46,213,115,0.06);
-  --zone-cloud: rgba(108,142,191,0.08);
-}
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body {
-  font-family: 'JetBrains Mono', monospace;
-  background: var(--bg-0);
-  color: var(--text-1);
-  height: 100vh;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  user-select: none;
-}
+  color-scheme: dark;
+  --ground: #1c1c38;
+  --deep: #131328;
+  --panel: #242449;
+  --raised: #31315f;
+  --line: #3c3c6b;
+  --edge: #6f6fa8;
+  --ink: #f4f3fb;
+  --soft: #c0bedd;
+  --accent: #ffb142;
+  --on-accent: #241604;
+  --light: #ffffff;
+  --on-risk: #1b1022;
 
-/* HEADER */
-#header {
-  background: var(--bg-1);
-  border-bottom: 1px solid var(--border);
-  padding: 0 20px;
-  height: 52px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-shrink: 0;
-  z-index: 100;
-}
-.logo {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-family: 'Syne', sans-serif;
-  font-weight: 800;
-  font-size: 18px;
-  letter-spacing: -0.5px;
-}
-.logo-icon {
-  width: 28px; height: 28px;
-  background: var(--accent);
-  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
-  display: flex; align-items: center; justify-content: center;
-  font-size: 12px; color: var(--bg-0); font-weight: 900;
-}
-.logo span { color: var(--accent); }
-.header-center {
-  display: flex; gap: 4px;
-}
-.tab-btn {
-  background: none; border: none; color: var(--text-2);
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 11px; padding: 6px 14px; cursor: pointer;
-  border-radius: 4px; transition: all 0.15s; letter-spacing: 0.5px;
-  text-transform: uppercase;
-}
-.tab-btn:hover { background: var(--bg-3); color: var(--text-1); }
-.tab-btn.active { background: var(--accent-dim); color: var(--accent); }
-.header-right { display: flex; gap: 8px; align-items: center; }
-.btn {
-  background: none; border: 1px solid var(--border);
-  color: var(--text-2); font-family: 'JetBrains Mono', monospace;
-  font-size: 11px; padding: 6px 14px; cursor: pointer;
-  border-radius: 4px; transition: all 0.15s; letter-spacing: 0.5px;
-}
-.btn:hover { border-color: var(--accent); color: var(--accent); }
-.btn-primary {
-  background: var(--accent); border-color: var(--accent);
-  color: var(--bg-0); font-weight: 700;
-}
-.btn-primary:hover { background: #00f5c4; border-color: #00f5c4; color: var(--bg-0); }
-.btn-danger { border-color: var(--red); color: var(--red); }
-.btn-danger:hover { background: rgba(255,71,87,0.1); }
-.badge {
-  background: var(--accent-dim); color: var(--accent);
-  border: 1px solid rgba(0,212,170,0.2);
-  font-size: 10px; padding: 2px 8px; border-radius: 2px;
-  letter-spacing: 1px; text-transform: uppercase;
-}
+  --tile: #f8f5ec;
+  --pen: #2c2c54;
+  --wire: #cfcdea;
+  --alarm: #ff9285;
 
-/* MAIN LAYOUT */
-#app { display: flex; flex: 1; overflow: hidden; }
+  --critical: #ff9285;
+  --high: #ffb870;
+  --medium: #ffe08a;
+  --low: #a3e2c0;
 
-/* SIDEBAR LEFT - Component Library */
-#sidebar-left {
-  width: 220px; background: var(--bg-1);
-  border-right: 1px solid var(--border);
-  display: flex; flex-direction: column;
-  flex-shrink: 0; overflow: hidden;
-}
-.sidebar-header {
-  padding: 12px 14px;
-  border-bottom: 1px solid var(--border);
-  font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase;
-  color: var(--text-3); font-weight: 500;
-}
-.sidebar-search {
-  padding: 8px 10px;
-  border-bottom: 1px solid var(--border);
-}
-.sidebar-search input {
-  width: 100%; background: var(--bg-2);
-  border: 1px solid var(--border); color: var(--text-1);
-  font-family: 'JetBrains Mono', monospace; font-size: 11px;
-  padding: 5px 10px; border-radius: 3px; outline: none;
-}
-.sidebar-search input:focus { border-color: var(--accent); }
-.sidebar-search input::placeholder { color: var(--text-3); }
-#component-list { flex: 1; overflow-y: auto; padding: 8px; }
-#component-list::-webkit-scrollbar { width: 4px; }
-#component-list::-webkit-scrollbar-track { background: transparent; }
-#component-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
-.comp-group-label {
-  font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase;
-  color: var(--text-3); padding: 8px 4px 4px; font-weight: 500;
-}
-.comp-item {
-  display: flex; align-items: center; gap: 8px;
-  padding: 7px 8px; border-radius: 4px; cursor: grab;
-  border: 1px solid transparent; margin-bottom: 2px;
-  transition: all 0.12s;
-}
-.comp-item:hover {
-  background: var(--bg-3); border-color: var(--border);
-}
-.comp-item:active { cursor: grabbing; }
-.comp-icon {
-  width: 28px; height: 28px; border-radius: 4px;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 14px; flex-shrink: 0;
-}
-.comp-meta { min-width: 0; }
-.comp-name { font-size: 11px; color: var(--text-1); font-weight: 500; }
-.comp-desc { font-size: 9px; color: var(--text-3); margin-top: 1px; }
+  --external: #43283b; --external-line: #96586d; --external-ink: #ffc9c4;
+  --dmz: #44392d; --dmz-line: #93794a; --dmz-ink: #ffdca3;
+  --internal: #21403f; --internal-line: #4d8a7a; --internal-ink: #bdeed6;
+  --cloud: #27406b; --cloud-line: #5f86c2; --cloud-ink: #cbe0ff;
 
-/* CANVAS AREA */
-#canvas-wrapper {
-  flex: 1; position: relative; overflow: hidden;
-  background: var(--bg-0);
+  --sans: 'Alexandria', system-ui, sans-serif;
 }
-#grid-bg {
-  position: absolute; inset: 0;
-  background-image:
-    linear-gradient(var(--bg-2) 1px, transparent 1px),
-    linear-gradient(90deg, var(--bg-2) 1px, transparent 1px);
-  background-size: 40px 40px;
-  background-position: -1px -1px;
-  opacity: 0.4;
-  pointer-events: none;
-}
-#canvas {
-  position: absolute; inset: 0;
-  overflow: hidden;
-}
-#canvas-inner {
-  position: absolute;
-  transform-origin: 0 0;
-}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html, body { overflow-x: clip; }
+body { display: flex; flex-direction: column; height: 100vh; height: 100svh; margin: 0; background: var(--ground); color: var(--ink); font: 400 .9375rem/1.55 var(--sans); }
+h1, h2, h3, p, ul, dl, dd { margin: 0; }
+ul { padding: 0; list-style: none; }
+h1, h2, h3 { font-weight: 600; text-wrap: balance; overflow-wrap: break-word; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: .28em; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.icon { display: block; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 
-/* ZONES */
-.zone {
-  position: absolute; border-radius: 8px;
-  border: 1px dashed; padding: 10px;
-  min-width: 160px; min-height: 120px;
-}
-.zone-label {
-  font-size: 10px; font-weight: 700; letter-spacing: 2px;
-  text-transform: uppercase; opacity: 0.6; margin-bottom: 6px;
-}
-.zone-external { background: var(--zone-external); border-color: rgba(255,71,87,0.3); }
-.zone-external .zone-label { color: var(--red); }
-.zone-dmz { background: var(--zone-dmz); border-color: rgba(255,165,2,0.3); }
-.zone-dmz .zone-label { color: var(--yellow); }
-.zone-internal { background: var(--zone-internal); border-color: rgba(46,213,115,0.3); }
-.zone-internal .zone-label { color: var(--green); }
-.zone-cloud { background: var(--zone-cloud); border-color: rgba(108,142,191,0.3); }
-.zone-cloud .zone-label { color: var(--accent-3); }
+/* ---------- the bar at the top ---------- */
+.bar { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 28px; min-height: 68px; padding: 8px 20px; background: var(--deep); border-bottom: 1px solid var(--line); }
+.brand { display: inline-flex; align-items: center; gap: 12px; font-size: 1.125rem; line-height: 1.3; }
+.brand svg { width: 38px; height: 38px; }
+.ver { color: var(--soft); font-weight: 400; font-size: .875rem; }
+.tabs { display: flex; gap: 28px; }
+.tabs button { min-height: 48px; padding: 0; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--soft); }
+.tabs button:hover { color: var(--ink); }
+.tabs button[aria-selected='true'] { border-bottom-color: var(--accent); color: var(--ink); }
+.actions, .files { display: flex; align-items: center; gap: 8px; }
+.quiet { display: inline-flex; align-items: center; min-height: 40px; margin-inline-end: 12px; padding: 0; border: 0; background: none; color: var(--soft); text-decoration: none; }
+.quiet:hover { color: var(--ink); text-decoration: underline; }
+.btn { min-height: 40px; padding: 0 16px; border: 1px solid var(--edge); border-radius: 6px; background: none; color: var(--ink); }
+.btn:hover { background: var(--raised); }
+.btn:active { opacity: .85; }
+.btn.main { border-color: var(--accent); background: var(--accent); color: var(--on-accent); font-weight: 600; }
+.btn.main:hover { background: color-mix(in srgb, var(--accent) 88%, var(--light)); }
+.btn.wide { width: 100%; }
 
-/* ARCH NODES */
-.arch-node {
-  position: absolute; cursor: move;
-  display: flex; flex-direction: column; align-items: center;
-  gap: 4px; padding: 4px;
-}
-.arch-node.selected .node-box { box-shadow: 0 0 0 2px var(--accent); }
-.arch-node.connecting-source .node-box { box-shadow: 0 0 0 2px var(--yellow); }
-.node-box {
-  width: 56px; height: 56px; border-radius: 8px;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 24px; border: 1px solid var(--border);
-  background: var(--bg-2); transition: all 0.12s;
-  position: relative;
-}
-.node-box:hover { border-color: var(--accent); transform: scale(1.05); }
-.node-label {
-  font-size: 10px; color: var(--text-2); text-align: center;
-  max-width: 80px; word-break: break-word; line-height: 1.3;
-}
-.node-threat-badge {
-  position: absolute; top: -6px; right: -6px;
-  width: 16px; height: 16px; border-radius: 50%;
-  font-size: 8px; display: flex; align-items: center; justify-content: center;
-  font-weight: 700; border: 2px solid var(--bg-2);
-}
-.node-threat-badge.high { background: var(--red); color: white; }
-.node-threat-badge.medium { background: var(--yellow); color: var(--bg-0); }
-.node-threat-badge.low { background: var(--green); color: var(--bg-0); }
-.connect-handle {
-  position: absolute; bottom: -6px; left: 50%; transform: translateX(-50%);
-  width: 10px; height: 10px; border-radius: 50%;
-  background: var(--accent); cursor: crosshair;
-  opacity: 0; transition: opacity 0.1s;
-  z-index: 10;
-}
-.arch-node:hover .connect-handle { opacity: 1; }
+/* ---------- the designer ---------- */
+.view { flex: 1; min-height: 0; }
+.designer { display: grid; grid-template-columns: 264px minmax(0, 1fr) 296px; }
+.side { display: flex; flex-direction: column; min-height: 0; background: var(--panel); }
+.side h2 { font-size: 1rem; line-height: 1.4; }
+.library { border-right: 1px solid var(--line); }
+.library-head { display: grid; gap: 10px; padding: 16px; border-bottom: 1px solid var(--line); }
+.library-head p { color: var(--soft); font-size: .8125rem; line-height: 1.5; }
+.field { width: 100%; min-height: 40px; padding: 7px 12px; border: 1px solid var(--edge); border-radius: 6px; background: var(--deep); }
+.field::placeholder { color: var(--soft); opacity: 1; }
+textarea.field { min-height: 84px; resize: vertical; }
+.scroll { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--edge) transparent; }
+#component-list { padding: 4px 8px 16px; }
+.group-name { padding: 16px 8px 6px; color: var(--soft); font-weight: 400; font-size: .8125rem; }
+.part { display: flex; align-items: center; gap: 12px; width: 100%; padding: 7px 8px; border: 0; border-radius: 6px; background: none; text-align: left; cursor: grab; }
+.part:hover { background: var(--raised); }
+.part:active { cursor: grabbing; }
+.part .icon { flex: none; width: 34px; height: 34px; padding: 6px; border-radius: 6px; background: var(--deep); }
+.part b { display: block; font-weight: 600; font-size: .875rem; line-height: 1.35; }
+.part small { display: block; color: var(--soft); font-size: .8125rem; line-height: 1.35; }
 
-/* SVG CONNECTIONS */
-#connections-svg {
-  position: absolute; inset: 0;
-  pointer-events: none; overflow: visible;
-  width: 100%; height: 100%;
-}
-.conn-line {
-  stroke: var(--accent-3); stroke-width: 1.5;
-  fill: none; opacity: 0.6;
-  marker-end: url(#arrow);
-}
-.conn-line.encrypted { stroke: var(--accent); stroke-dasharray: 5,3; }
-.conn-line.untrusted { stroke: var(--red); }
-.conn-label {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 9px; fill: var(--text-3);
-}
+.canvas { position: relative; overflow: hidden; background: var(--ground); touch-action: none; user-select: none; -webkit-user-select: none; }
+.world { position: absolute; left: 0; top: 0; width: 1px; height: 1px; transform-origin: 0 0; }
+#connections-svg { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; }
+.toolbar { position: absolute; left: 16px; top: 16px; z-index: 5; display: flex; border: 1px solid var(--edge); border-radius: 6px; background: var(--deep); overflow: hidden; }
+.toolbar button { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px 0 11px; border: 0; border-left: 1px solid var(--line); background: none; color: var(--ink); font-size: .875rem; }
+.toolbar button:first-child { border-left: 0; }
+.toolbar button:hover { background: var(--raised); }
+.toolbar button[aria-pressed='true'] { background: var(--accent); color: var(--on-accent); }
+.toolbar button:focus-visible { outline-offset: -3px; }
+.toolbar button[aria-pressed='true']:focus-visible { outline-color: var(--on-accent); }
+.toolbar .icon { width: 19px; height: 19px; }
 
-/* SIDEBAR RIGHT - Properties Panel */
-#sidebar-right {
-  width: 260px; background: var(--bg-1);
-  border-left: 1px solid var(--border);
-  display: flex; flex-direction: column;
-  flex-shrink: 0; overflow: hidden;
-}
-#props-panel { flex: 1; overflow-y: auto; padding: 14px; }
-#props-panel::-webkit-scrollbar { width: 4px; }
-#props-panel::-webkit-scrollbar-thumb { background: var(--border); }
-.props-title {
-  font-family: 'Syne', sans-serif; font-weight: 600;
-  font-size: 14px; margin-bottom: 14px; color: var(--text-1);
-}
-.prop-group { margin-bottom: 16px; }
-.prop-label {
-  font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase;
-  color: var(--text-3); margin-bottom: 6px; font-weight: 500;
-}
-.prop-input {
-  width: 100%; background: var(--bg-2);
-  border: 1px solid var(--border); color: var(--text-1);
-  font-family: 'JetBrains Mono', monospace; font-size: 11px;
-  padding: 7px 10px; border-radius: 4px; outline: none;
-}
-.prop-input:focus { border-color: var(--accent); }
-.prop-select {
-  width: 100%; background: var(--bg-2);
-  border: 1px solid var(--border); color: var(--text-1);
-  font-family: 'JetBrains Mono', monospace; font-size: 11px;
-  padding: 7px 10px; border-radius: 4px; outline: none; cursor: pointer;
-}
-.prop-select:focus { border-color: var(--accent); }
-.prop-textarea {
-  width: 100%; background: var(--bg-2);
-  border: 1px solid var(--border); color: var(--text-1);
-  font-family: 'JetBrains Mono', monospace; font-size: 11px;
-  padding: 7px 10px; border-radius: 4px; outline: none; resize: vertical;
-  min-height: 60px;
-}
-.prop-textarea:focus { border-color: var(--accent); }
-.threat-list { display: flex; flex-direction: column; gap: 4px; }
-.threat-item {
-  display: flex; align-items: center; gap: 8px;
-  padding: 6px 8px; border-radius: 4px;
-  background: var(--bg-2); border: 1px solid var(--border);
-}
-.threat-dot {
-  width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
-}
-.threat-dot.high { background: var(--red); }
-.threat-dot.medium { background: var(--yellow); }
-.threat-dot.low { background: var(--green); }
-.threat-text { font-size: 10px; color: var(--text-2); flex: 1; }
-.threat-type {
-  font-size: 9px; color: var(--text-3); letter-spacing: 0.5px;
-  text-transform: uppercase;
-}
-.no-selection {
-  text-align: center; padding: 40px 20px;
-  color: var(--text-3); font-size: 11px; line-height: 1.8;
-}
-.no-selection-icon { font-size: 32px; margin-bottom: 12px; opacity: 0.3; }
+.zone { position: absolute; border: 1.5px solid var(--z-line); border-radius: 6px; background: var(--z); color: var(--z-ink); cursor: move; }
+.zone.external, .pick.external { --z: var(--external); --z-line: var(--external-line); --z-ink: var(--external-ink); }
+.zone.dmz, .pick.dmz { --z: var(--dmz); --z-line: var(--dmz-line); --z-ink: var(--dmz-ink); }
+.zone.internal, .pick.internal { --z: var(--internal); --z-line: var(--internal-line); --z-ink: var(--internal-ink); }
+.zone.cloud, .pick.cloud { --z: var(--cloud); --z-line: var(--cloud-line); --z-ink: var(--cloud-ink); }
+.zone-name { padding: 10px 14px; font-weight: 600; font-size: .875rem; line-height: 1.3; }
+.zone.selected { outline: 2px solid var(--accent); outline-offset: 2px; }
+.grip { position: absolute; right: 0; bottom: 0; width: 24px; height: 24px; cursor: nwse-resize; touch-action: none; }
+.grip::after { content: ''; position: absolute; right: 5px; bottom: 5px; width: 9px; height: 9px; border-right: 2px solid var(--z-ink); border-bottom: 2px solid var(--z-ink); }
 
-/* BOTTOM STATUS BAR */
-#statusbar {
-  height: 28px; background: var(--bg-1);
-  border-top: 1px solid var(--border);
-  display: flex; align-items: center;
-  padding: 0 16px; gap: 20px; flex-shrink: 0;
-  font-size: 10px; color: var(--text-3);
-}
-.status-item { display: flex; align-items: center; gap: 5px; }
-.status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
-.status-sep { width: 1px; height: 12px; background: var(--border); }
+.node { position: absolute; width: 64px; cursor: move; }
+.node:focus-visible { outline: 0; }
+.tile { position: relative; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 10px; background: var(--tile); color: var(--pen); }
+.tile .icon { width: 34px; height: 34px; stroke-width: 1.5; }
+.node:is(.selected, :focus-visible) .tile { outline: 3px solid var(--accent); outline-offset: 2px; }
+.node.from .tile { outline: 3px dashed var(--accent); outline-offset: 2px; }
+.count { position: absolute; right: -9px; top: -9px; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 6px; font-weight: 600; font-size: .8125rem; line-height: 24px; text-align: center; background: var(--r); color: var(--on-risk); }
+.critical { --r: var(--critical); }
+.high { --r: var(--high); }
+.medium { --r: var(--medium); }
+.low { --r: var(--low); }
+.port { position: absolute; left: 50%; bottom: -8px; width: 16px; height: 16px; margin-left: -8px; padding: 0; border: 3px solid var(--pen); border-radius: 50%; background: var(--accent); cursor: crosshair; opacity: 0; }
+.node:hover .port, .node.selected .port, .port:focus-visible { opacity: 1; }
+.label { position: absolute; left: 50%; top: 70px; width: 128px; margin-left: -64px; font-size: .8125rem; line-height: 1.35; text-align: center; text-wrap: balance; overflow-wrap: break-word; pointer-events: none; }
 
-/* TABS CONTENT */
-.tab-content { display: none; }
-.tab-content.active { display: flex; flex: 1; overflow: hidden; }
+.wire { fill: none; stroke: var(--wire); stroke-width: 1.75; }
+.wire.open { stroke-dasharray: 6 5; }
+.wire.bad { stroke: var(--alarm); }
+.wire.selected { stroke: var(--accent); stroke-width: 3; }
+.hit { fill: none; stroke: transparent; stroke-width: 16; pointer-events: stroke; cursor: pointer; }
+.tag { pointer-events: none; }
+.tag rect { fill: var(--deep); }
+.tag text { fill: var(--ink); font: 400 12px var(--sans); }
+.legend { position: absolute; left: 16px; bottom: 16px; z-index: 5; display: flex; gap: 6px 20px; padding: 7px 12px; border-radius: 6px; background: var(--deep); color: var(--soft); font-size: .8125rem; }
+.legend li { display: inline-flex; align-items: center; gap: 10px; }
+.map { position: absolute; right: 16px; bottom: 66px; z-index: 5; width: 150px; height: 104px; border: 1px solid var(--line); border-radius: 6px; background: var(--deep); overflow: hidden; }
+.map i { position: absolute; border-radius: 1px; background: var(--tile); }
+.map i.zone { border: 0; background: var(--z-line); opacity: .55; }
+.zoom { position: absolute; right: 16px; bottom: 16px; z-index: 5; display: flex; align-items: center; width: 150px; border: 1px solid var(--edge); border-radius: 6px; background: var(--deep); }
+.zoom button { width: 44px; height: 38px; border: 0; background: none; font-size: 1.125rem; line-height: 1; }
+.zoom button:hover { background: var(--raised); }
+.zoom span { flex: 1; font-size: .875rem; text-align: center; font-variant-numeric: tabular-nums; }
 
-/* THREAT MODEL TAB */
-#threat-tab {
-  flex: 1; overflow-y: auto; padding: 24px;
-}
-#threat-tab::-webkit-scrollbar { width: 6px; }
-#threat-tab::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
-.threat-page-title {
-  font-family: 'Syne', sans-serif; font-weight: 800;
-  font-size: 22px; margin-bottom: 6px;
-}
-.threat-page-sub { font-size: 11px; color: var(--text-3); margin-bottom: 28px; }
-.threat-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; margin-bottom: 28px; }
-.threat-card {
-  background: var(--bg-1); border: 1px solid var(--border);
-  border-radius: 8px; padding: 16px;
-}
-.threat-card-header {
-  display: flex; align-items: center; gap: 8px; margin-bottom: 10px;
-}
-.threat-card-icon { font-size: 20px; }
-.threat-card-title { font-family: 'Syne', sans-serif; font-weight: 600; font-size: 13px; }
-.threat-card-count {
-  margin-left: auto; font-size: 22px; font-weight: 700;
-}
-.threat-card-count.high { color: var(--red); }
-.threat-card-count.medium { color: var(--yellow); }
-.threat-card-count.low { color: var(--green); }
-.threat-card-list { display: flex; flex-direction: column; gap: 4px; }
-.threat-card-list-item {
-  font-size: 10px; color: var(--text-2); padding: 4px 0;
-  border-bottom: 1px solid var(--border);
-}
-.threat-card-list-item:last-child { border-bottom: none; }
-.stride-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 14px; }
-.stride-card {
-  background: var(--bg-1); border: 1px solid var(--border);
-  border-radius: 8px; padding: 14px;
-}
-.stride-letter {
-  font-family: 'Syne', sans-serif; font-weight: 800; font-size: 28px;
-  margin-bottom: 2px;
-}
-.stride-name { font-size: 11px; color: var(--text-2); margin-bottom: 8px; }
-.stride-desc { font-size: 10px; color: var(--text-3); line-height: 1.5; }
-.stride-items { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
-.stride-item {
-  font-size: 10px; padding: 4px 8px;
-  background: var(--bg-2); border-radius: 3px; color: var(--text-2);
-  border-left: 2px solid;
-}
-.section-title {
-  font-family: 'Syne', sans-serif; font-weight: 600; font-size: 15px;
-  margin-bottom: 14px; padding-bottom: 8px;
-  border-bottom: 1px solid var(--border);
-}
+.props { border-left: 1px solid var(--line); }
+#props-panel { padding: 16px; }
+#props-panel > * + * { margin-top: 18px; }
+.props p { color: var(--soft); }
+.props h2 + p { margin-top: 4px; }
+.props label, .props h3 { display: block; margin-bottom: 6px; color: var(--soft); font-weight: 400; font-size: .8125rem; }
+.plain li { padding-block: 7px; border-top: 1px solid var(--line); }
+.plain li small { display: block; color: var(--soft); font-size: .8125rem; }
+.keys { display: grid; grid-template-columns: auto 1fr; gap: 0 16px; font-size: .875rem; }
+.keys dt, .keys dd { padding-block: 7px; border-top: 1px solid var(--line); }
+.keys dt { font-weight: 600; }
+.keys dd { color: var(--soft); }
 
-/* REPORT TAB */
-#report-tab {
-  flex: 1; overflow-y: auto; padding: 24px;
-}
-#report-tab::-webkit-scrollbar { width: 6px; }
-#report-tab::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
-.report-section { margin-bottom: 28px; }
-.report-table {
-  width: 100%; border-collapse: collapse;
-  font-size: 11px;
-}
-.report-table th {
-  background: var(--bg-2); padding: 8px 12px;
-  text-align: left; font-size: 9px;
-  letter-spacing: 1.5px; text-transform: uppercase;
-  color: var(--text-3); border-bottom: 1px solid var(--border);
-}
-.report-table td {
-  padding: 9px 12px; border-bottom: 1px solid var(--border);
-  color: var(--text-2);
-}
-.report-table tr:last-child td { border-bottom: none; }
-.report-table tr:hover td { background: var(--bg-2); color: var(--text-1); }
-.risk-chip {
-  display: inline-block; padding: 2px 8px; border-radius: 2px;
-  font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
-}
-.risk-chip.critical { background: rgba(255,71,87,0.15); color: var(--red); border: 1px solid rgba(255,71,87,0.3); }
-.risk-chip.high { background: rgba(255,165,2,0.15); color: var(--yellow); border: 1px solid rgba(255,165,2,0.3); }
-.risk-chip.medium { background: rgba(108,142,191,0.15); color: var(--accent-3); border: 1px solid rgba(108,142,191,0.3); }
-.risk-chip.low { background: rgba(46,213,115,0.1); color: var(--green); border: 1px solid rgba(46,213,115,0.3); }
+/* ---------- the two reports ---------- */
+.page { overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--edge) transparent; }
+.inner { width: min(1160px, 100% - 40px); margin-inline: auto; padding-block: 36px 72px; font-size: 1rem; line-height: 1.6; }
+.inner h2 { font-size: 1.875rem; line-height: 1.3; }
+.inner h3 { margin-top: 48px; font-size: 1.25rem; line-height: 1.4; }
+.lead { max-width: 68ch; margin-top: 8px; color: var(--soft); }
+.figures { display: flex; flex-wrap: wrap; gap: 16px 48px; margin-top: 28px; padding-block: 20px; border-block: 1px solid var(--line); }
+.figures div { display: flex; flex-direction: column-reverse; }
+.figures dt { color: var(--soft); font-size: .9375rem; }
+.figures dd { font-weight: 600; font-size: 1.75rem; line-height: 1.25; color: var(--r, var(--ink)); font-variant-numeric: tabular-nums; }
+.wide { overflow-x: auto; }
+table { width: 100%; margin-top: 16px; border-collapse: collapse; }
+th, td { padding: 12px 24px 12px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th:last-child, td:last-child { padding-right: 0; }
+thead th { padding-block: 8px; border-bottom-color: var(--edge); color: var(--soft); font-weight: 400; font-size: .875rem; }
+tbody th { font-weight: 600; }
+td.r { color: var(--r); font-weight: 600; }
+td.no { color: var(--alarm); }
+td.dim, .dim { color: var(--soft); }
+.keep { white-space: nowrap; }
+.stride tbody th { width: 34%; }
+.stride tbody th span { display: block; margin-top: 2px; color: var(--soft); font-weight: 400; font-size: .9375rem; }
+.stride ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 32px; }
+.stride li small { color: var(--soft); font-size: .9375rem; }
 
-/* RISK MATRIX */
-.risk-matrix { display: grid; gap: 3px; max-width: 320px; }
-.risk-matrix-row { display: flex; gap: 3px; align-items: center; }
-.rm-label { width: 80px; font-size: 9px; color: var(--text-3); text-align: right; padding-right: 8px; }
-.rm-cell {
-  width: 44px; height: 36px; border-radius: 3px;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 9px; font-weight: 700; cursor: pointer;
-}
-.rm-cell.c1 { background: rgba(46,213,115,0.3); color: var(--green); }
-.rm-cell.c2 { background: rgba(255,165,2,0.25); color: var(--yellow); }
-.rm-cell.c3 { background: rgba(255,71,87,0.25); color: var(--red); }
-.rm-cell.c4 { background: rgba(255,71,87,0.45); color: #ff8888; }
+.status { flex: none; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 28px; padding: 7px 20px; background: var(--deep); border-top: 1px solid var(--line); color: var(--soft); font-size: .8125rem; }
+.status p:first-child { display: flex; flex-wrap: wrap; gap: 2px 24px; }
+.status a { color: inherit; }
 
-/* TOOLBAR */
-#toolbar {
-  position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
-  background: var(--bg-1); border: 1px solid var(--border);
-  border-radius: 8px; display: flex; gap: 2px; padding: 4px;
-  z-index: 50; box-shadow: 0 4px 20px rgba(0,0,0,0.4);
-}
-.tool-btn {
-  background: none; border: none; color: var(--text-2);
-  width: 32px; height: 32px; border-radius: 5px;
-  cursor: pointer; font-size: 16px; display: flex;
-  align-items: center; justify-content: center; transition: all 0.12s;
-}
-.tool-btn:hover { background: var(--bg-3); color: var(--text-1); }
-.tool-btn.active { background: var(--accent-dim); color: var(--accent); }
-.tool-sep { width: 1px; background: var(--border); margin: 4px 2px; }
+.menu { position: fixed; z-index: 20; min-width: 170px; padding: 4px; border: 1px solid var(--edge); border-radius: 6px; background: var(--deep); }
+.menu button { display: block; width: 100%; padding: 9px 12px; border: 0; border-radius: 4px; background: none; text-align: left; }
+.menu button:hover { background: var(--raised); }
+.sheet { width: min(520px, 100% - 32px); padding: 28px; border: 1px solid var(--edge); border-radius: 6px; background: var(--panel); color: var(--ink); }
+.sheet::backdrop { background: rgba(13, 13, 30, .74); }
+.sheet h2 { font-size: 1.3125rem; }
+.sheet p { margin-top: 6px; color: var(--soft); }
+.picks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-block: 20px; }
+.pick { display: block; padding: 14px 16px; border: 1.5px solid var(--z-line); border-radius: 6px; background: var(--z); color: var(--z-ink); text-align: left; }
+.pick b { display: block; font-weight: 600; }
+.pick:hover { border-color: var(--z-ink); }
+.toast { position: fixed; left: 50%; bottom: 56px; z-index: 30; padding: 11px 20px; border-radius: 6px; background: var(--tile); color: var(--pen); font-weight: 600; transform: translateX(-50%); }
 
-/* ZOOM CONTROL */
-#zoom-control {
-  position: absolute; bottom: 14px; right: 14px;
-  background: var(--bg-1); border: 1px solid var(--border);
-  border-radius: 6px; display: flex; align-items: center; gap: 2px;
-  padding: 3px; z-index: 50;
+@media (max-width: 1240px) {
+  .designer { grid-template-columns: 232px minmax(0, 1fr) 264px; }
+  .toolbar button span { display: none; }
+  .toolbar button { padding-inline: 12px; }
 }
-.zoom-btn {
-  background: none; border: none; color: var(--text-2);
-  width: 24px; height: 24px; border-radius: 3px; cursor: pointer;
-  font-size: 14px; display: flex; align-items: center; justify-content: center;
+/* on a tablet and a phone the canvas comes first, the parts run in a strip under it, and the properties follow */
+@media (max-width: 960px) {
+  body { height: auto; min-height: 100svh; }
+  .view { flex: none; }
+  .page { overflow: visible; }
+  .designer { grid-template-columns: minmax(0, 1fr); }
+  .canvas { height: min(64svh, 620px); min-height: 400px; }
+  .library { order: 2; border-right: 0; border-top: 1px solid var(--line); }
+  .library-head { border-bottom: 0; padding-bottom: 8px; }
+  #component-list { display: flex; gap: 6px; padding: 0 12px 16px; overflow: auto hidden; }
+  .group-name { display: none; }
+  .part { flex: none; width: 104px; flex-direction: column; gap: 6px; padding: 10px 6px; text-align: center; }
+  .part small { display: none; }
+  .part .icon { width: 44px; height: 44px; padding: 9px; }
+  .props { order: 3; border-left: 0; border-top: 1px solid var(--line); }
+  .props .keys, .props .keys-name { display: none; }
 }
-.zoom-btn:hover { background: var(--bg-3); color: var(--text-1); }
-#zoom-label { font-size: 10px; color: var(--text-2); padding: 0 6px; min-width: 40px; text-align: center; }
-
-/* MINIMAP */
-#minimap {
-  position: absolute; bottom: 50px; right: 14px;
-  width: 140px; height: 90px;
-  background: var(--bg-1); border: 1px solid var(--border);
-  border-radius: 6px; overflow: hidden; z-index: 50;
+@media (max-width: 640px) {
+  .bar { gap: 6px 14px; padding-inline: 16px; }
+  .ver { display: none; }
+  .actions { display: contents; }
+  .quiet { margin-inline-end: 0; }
+  .files { order: 2; width: 100%; }
+  .files .btn { flex: 1; padding-inline: 8px; white-space: nowrap; }
+  .files .btn.main { flex: 1.7; }
+  .tabs { order: 3; width: 100%; gap: 22px; }
+  .legend { bottom: 66px; }
+  .map { display: none; }
+  .stride thead { display: none; }
+  .stride tr, .stride th, .stride td { display: block; width: auto; padding: 0; border: 0; }
+  .stride tr { padding-block: 16px; border-bottom: 1px solid var(--line); }
+  .stride tbody th { width: auto; padding-bottom: 10px; }
+  .stride ul { grid-template-columns: minmax(0, 1fr); }
+  .wide table { min-width: 640px; }
+  .status { padding-inline: 16px; }
 }
-.minimap-node {
-  position: absolute; width: 6px; height: 6px;
-  border-radius: 1px; background: var(--accent);
-}
-
-/* CONTEXT MENU */
-#ctx-menu {
-  position: fixed; background: var(--bg-2);
-  border: 1px solid var(--border); border-radius: 6px;
-  padding: 4px; z-index: 200; min-width: 160px;
-  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
-  display: none;
-}
-.ctx-item {
-  padding: 7px 12px; font-size: 11px; color: var(--text-2);
-  cursor: pointer; border-radius: 3px; display: flex; align-items: center; gap: 8px;
-}
-.ctx-item:hover { background: var(--bg-3); color: var(--text-1); }
-.ctx-item.danger:hover { background: rgba(255,71,87,0.1); color: var(--red); }
-.ctx-sep { height: 1px; background: var(--border); margin: 3px 0; }
-
-/* MODAL */
-#modal-overlay {
-  position: fixed; inset: 0; background: rgba(0,0,0,0.7);
-  z-index: 300; display: none; align-items: center; justify-content: center;
-}
-#modal-overlay.open { display: flex; }
-.modal {
-  background: var(--bg-1); border: 1px solid var(--border);
-  border-radius: 10px; padding: 24px; max-width: 520px; width: 90%;
-  max-height: 80vh; overflow-y: auto;
-}
-.modal h2 {
-  font-family: 'Syne', sans-serif; font-weight: 800;
-  font-size: 18px; margin-bottom: 6px;
-}
-.modal p { font-size: 11px; color: var(--text-3); margin-bottom: 18px; }
-.modal-footer { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; }
-
-/* TOAST */
-#toast {
-  position: fixed; bottom: 40px; left: 50%; transform: translateX(-50%);
-  background: var(--bg-2); border: 1px solid var(--accent);
-  color: var(--accent); padding: 10px 20px; border-radius: 6px;
-  font-size: 11px; z-index: 400; display: none;
-  box-shadow: 0 4px 20px rgba(0,212,170,0.2);
-  animation: slideUp 0.2s ease;
-}
-@keyframes slideUp { from { opacity: 0; transform: translateX(-50%) translateY(10px); } }
-
-/* DRAG GHOST */
-.drag-ghost {
-  position: fixed; pointer-events: none;
-  background: var(--bg-2); border: 1px solid var(--accent);
-  border-radius: 6px; padding: 6px 10px; font-size: 11px;
-  color: var(--accent); z-index: 500; opacity: 0.9;
-  transform: translate(-50%, -50%);
-}
-
-/* SCROLLBAR GLOBAL */
-::-webkit-scrollbar { width: 5px; height: 5px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
 </style>
+<meta property="og:image" content="https://siteq8.github.io/SecureArch/about/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="about/guide.css">
 </head>
 <body>
-
-<!-- HEADER -->
-<div id="header">
-  <div class="logo">
-    <div class="logo-icon">⬡</div>
-    Secure<span>Arch</span>
+<header class="bar">
+  <h1 class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#2c2c54"/><path d="M12 50V34a20 20 0 0 1 40 0V50H42V34a10 10 0 0 0-20 0V50Z" fill="#ffffff"/><path d="M27.500 14.500h9L34.500 24.500h-5Z" fill="#ffb142"/></svg>SecureArch <span class="ver">1.0.0</span></h1>
+  <div class="tabs" role="tablist" aria-label="Views">
+    <button type="button" role="tab" id="t-designer" data-tab="designer" aria-controls="tab-designer" aria-selected="true">Designer</button>
+    <button type="button" role="tab" id="t-threats" data-tab="threats" aria-controls="tab-threats" aria-selected="false">Threat model</button>
+    <button type="button" role="tab" id="t-report" data-tab="report" aria-controls="tab-report" aria-selected="false">Risk report</button>
   </div>
-  <div class="header-center">
-    <button class="tab-btn active" data-tab="designer">Designer</button>
-    <button class="tab-btn" data-tab="threats">Threat Model</button>
-    <button class="tab-btn" data-tab="report">Risk Report</button>
-  </div>
-  <div class="header-right">
-    <span class="badge">v1.0.0</span>
-    <button class="btn" id="btn-load">Load</button>
-    <button class="btn" id="btn-save">Save</button>
-    <button class="btn btn-primary" id="btn-export">Export Report</button>
-  </div>
-</div>
-
-<!-- MAIN APP -->
-<div id="app">
-
-  <!-- DESIGNER TAB -->
-  <div class="tab-content active" id="tab-designer" style="width:100%">
-
-    <!-- LEFT SIDEBAR -->
-    <div id="sidebar-left">
-      <div class="sidebar-header">Component Library</div>
-      <div class="sidebar-search">
-        <input type="text" id="comp-search" placeholder="Filter components...">
-      </div>
-      <div id="component-list"></div>
-    </div>
-
-    <!-- CANVAS WRAPPER -->
-    <div id="canvas-wrapper">
-      <div id="grid-bg"></div>
-      <div id="toolbar">
-        <button class="tool-btn active" id="tool-select" title="Select (V)">↖</button>
-        <button class="tool-btn" id="tool-connect" title="Connect (C)">⤳</button>
-        <button class="tool-btn" id="tool-zone" title="Add Zone (Z)">⬚</button>
-        <div class="tool-sep"></div>
-        <button class="tool-btn" id="tool-delete" title="Delete selected (Del)">✕</button>
-        <div class="tool-sep"></div>
-        <button class="tool-btn" id="tool-fit" title="Fit to screen (F)">⊡</button>
-      </div>
-      <div id="canvas">
-        <div id="canvas-inner">
-          <svg id="connections-svg">
-            <defs>
-              <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
-                <path d="M0,0 L0,6 L8,3 z" fill="#6c8ebf" opacity="0.6"/>
-              </marker>
-              <marker id="arrow-red" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
-                <path d="M0,0 L0,6 L8,3 z" fill="#ff4757" opacity="0.6"/>
-              </marker>
-              <marker id="arrow-green" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
-                <path d="M0,0 L0,6 L8,3 z" fill="#00d4aa" opacity="0.6"/>
-              </marker>
-            </defs>
-          </svg>
-        </div>
-      </div>
-      <div id="zoom-control">
-        <button class="zoom-btn" id="zoom-out">−</button>
-        <span id="zoom-label">100%</span>
-        <button class="zoom-btn" id="zoom-in">+</button>
-      </div>
-      <div id="minimap"></div>
-    </div>
-
-    <!-- RIGHT SIDEBAR - PROPERTIES -->
-    <div id="sidebar-right">
-      <div class="sidebar-header">Properties</div>
-      <div id="props-panel">
-        <div class="no-selection">
-          <div class="no-selection-icon">🔍</div>
-          Select a component to view and edit its security properties
-        </div>
-      </div>
-    </div>
-
-  </div>
-
-  <!-- THREAT MODEL TAB -->
-  <div class="tab-content" id="tab-threats" style="width:100%; overflow:hidden">
-    <div id="threat-tab">
-      <div class="threat-page-title">Threat Model — STRIDE Analysis</div>
-      <div class="threat-page-sub">Automated threat identification based on your architecture components</div>
-
-      <div class="threat-grid" id="threat-summary-cards"></div>
-
-      <div class="section-title">STRIDE Threat Categories</div>
-      <div class="stride-grid">
-        <div class="stride-card">
-          <div class="stride-letter" style="color:#ff6b35">S</div>
-          <div class="stride-name">Spoofing Identity</div>
-          <div class="stride-desc">Attacker pretends to be something or someone else. Affects authentication mechanisms.</div>
-          <div class="stride-items" id="stride-s"></div>
-        </div>
-        <div class="stride-card">
-          <div class="stride-letter" style="color:#ff4757">T</div>
-          <div class="stride-name">Tampering with Data</div>
-          <div class="stride-desc">Malicious modification of data in transit or at rest. Affects data integrity.</div>
-          <div class="stride-items" id="stride-t"></div>
-        </div>
-        <div class="stride-card">
-          <div class="stride-letter" style="color:#a55eea">R</div>
-          <div class="stride-name">Repudiation</div>
-          <div class="stride-desc">Performing actions that cannot be traced back. Affects audit and logging.</div>
-          <div class="stride-items" id="stride-r"></div>
-        </div>
-        <div class="stride-card">
-          <div class="stride-letter" style="color:#ffa502">I</div>
-          <div class="stride-name">Information Disclosure</div>
-          <div class="stride-desc">Exposing information to unauthorized individuals. Affects confidentiality.</div>
-          <div class="stride-items" id="stride-i"></div>
-        </div>
-        <div class="stride-card">
-          <div class="stride-letter" style="color:#ff6b35">D</div>
-          <div class="stride-name">Denial of Service</div>
-          <div class="stride-desc">Making system unavailable. Affects availability and uptime.</div>
-          <div class="stride-items" id="stride-d"></div>
-        </div>
-        <div class="stride-card">
-          <div class="stride-letter" style="color:#6c8ebf">E</div>
-          <div class="stride-name">Elevation of Privilege</div>
-          <div class="stride-desc">Gaining capabilities without authorization. Affects access control.</div>
-          <div class="stride-items" id="stride-e"></div>
-        </div>
-      </div>
+  <div class="actions">
+    <a class="quiet sq-l" href="about/"><span data-l="ar" lang="ar">عن الأداة</span><span data-l="en" lang="en">About</span></a>
+    <button type="button" class="quiet sq-l" data-tour><span data-l="ar" lang="ar">جولة</span><span data-l="en" lang="en">Tour</span></button>
+    <a class="quiet" href="https://github.com/SiteQ8/SecureArch">GitHub</a>
+    <div class="files" id="files">
+      <button type="button" class="btn" id="btn-load">Load</button>
+      <button type="button" class="btn" id="btn-save">Save</button>
+      <button type="button" class="btn main" id="btn-export">Export report</button>
     </div>
   </div>
+</header>
 
-  <!-- RISK REPORT TAB -->
-  <div class="tab-content" id="tab-report" style="width:100%; overflow:hidden">
-    <div id="report-tab">
-      <div class="threat-page-title">Risk Assessment Report</div>
-      <div class="threat-page-sub" id="report-meta"></div>
-
-      <div class="report-section">
-        <div class="section-title">Risk Matrix</div>
-        <div id="risk-matrix-container"></div>
-      </div>
-
-      <div class="report-section">
-        <div class="section-title">Component Inventory</div>
-        <table class="report-table" id="comp-inventory-table">
-          <thead><tr><th>Component</th><th>Type</th><th>Zone</th><th>Risk Level</th><th>Controls</th><th>Threats</th></tr></thead>
-          <tbody id="comp-inventory-body"></tbody>
-        </table>
-      </div>
-
-      <div class="report-section">
-        <div class="section-title">Security Controls Compliance</div>
-        <table class="report-table" id="controls-table">
-          <thead><tr><th>Control</th><th>Framework</th><th>Status</th><th>Applies To</th></tr></thead>
-          <tbody id="controls-body"></tbody>
-        </table>
-      </div>
-
-      <div class="report-section">
-        <div class="section-title">Identified Vulnerabilities</div>
-        <table class="report-table" id="vuln-table">
-          <thead><tr><th>Vulnerability</th><th>Component</th><th>CVSS</th><th>Severity</th><th>Mitigation</th></tr></thead>
-          <tbody id="vuln-body"></tbody>
-        </table>
-      </div>
+<main class="view designer" id="tab-designer" role="tabpanel" aria-labelledby="t-designer">
+  <section class="side library" aria-labelledby="lib-name">
+    <div class="library-head">
+      <h2 id="lib-name">Components</h2>
+      <input class="field" type="search" id="comp-search" placeholder="Search" aria-label="Search the components">
+      <p>Drag one onto the canvas, or press it to add it in the middle.</p>
     </div>
+    <div class="scroll" id="component-list"></div>
+  </section>
+
+  <section class="canvas" id="canvas" aria-label="Canvas">
+    <div class="world" id="world">
+      <svg id="connections-svg" aria-hidden="true">
+        <defs>
+          <marker id="tip" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0 0L12 5L0 10Z" fill="#cfcdea"/></marker>
+          <marker id="tip-bad" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0 0L12 5L0 10Z" fill="#ff9285"/></marker>
+          <marker id="tip-on" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0 0L12 5L0 10Z" fill="#ffb142"/></marker>
+        </defs>
+      </svg>
+    </div>
+    <div class="toolbar" id="toolbar" role="group" aria-label="Tools">
+      <button type="button" id="tool-select" aria-pressed="true" aria-label="Select" title="Select (V)"><svg class="icon" viewBox="0 0 24 24"><path d="M5 3.500l6 16 2.300-6.700L20 10.500z"/></svg><span>Select</span></button>
+      <button type="button" id="tool-connect" aria-pressed="false" aria-label="Connect" title="Connect (C)"><svg class="icon" viewBox="0 0 24 24"><circle cx="5.500" cy="18.500" r="2.500"/><circle cx="18.500" cy="5.500" r="2.500"/><path d="M7.500 16.500l9-9"/></svg><span>Connect</span></button>
+      <button type="button" id="tool-zone" aria-label="Add a zone" title="Add a zone (Z)"><svg class="icon" viewBox="0 0 24 24"><path d="M4 8V5.500A1.500 1.500 0 0 1 5.500 4H8M16 4h2.500A1.500 1.500 0 0 1 20 5.500V8M20 16v2.500a1.500 1.500 0 0 1-1.500 1.500H16M8 20H5.500A1.500 1.500 0 0 1 4 18.500V16M12 9v6M9 12h6"/></svg><span>Zone</span></button>
+      <button type="button" id="tool-delete" aria-label="Delete what is selected" title="Delete what is selected (Del)"><svg class="icon" viewBox="0 0 24 24"><path d="M4.500 6.500h15M9.500 6.500V4h5v2.500M6.500 6.500l.8 13.500h9.400l.8-13.500M10.500 10.500v6M13.500 10.500v6"/></svg><span>Delete</span></button>
+      <button type="button" id="tool-fit" aria-label="Fit the drawing to the screen" title="Fit to the screen (F)"><svg class="icon" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Fit</span></button>
+    </div>
+    <ul class="legend">
+      <li><svg width="30" height="8" viewBox="0 0 30 8" aria-hidden="true"><path class="wire open" d="M0 4H30"/></svg>Not encrypted</li>
+      <li><svg width="30" height="8" viewBox="0 0 30 8" aria-hidden="true"><path class="wire bad" d="M0 4H30"/></svg>Not trusted</li>
+    </ul>
+    <div class="map" id="minimap" aria-hidden="true"></div>
+    <div class="zoom" role="group" aria-label="Zoom">
+      <button type="button" id="zoom-out" aria-label="Zoom out">&#8722;</button>
+      <span id="zoom-label">100%</span>
+      <button type="button" id="zoom-in" aria-label="Zoom in">&#43;</button>
+    </div>
+  </section>
+
+  <section class="side props" id="props" aria-label="Properties">
+    <div class="scroll" id="props-panel"></div>
+  </section>
+</main>
+
+<main class="view page" id="tab-threats" role="tabpanel" aria-labelledby="t-threats" hidden>
+  <div class="inner">
+    <h2>Threat model</h2>
+    <p class="lead">Each component brings the threats its type usually faces. Here they are under the six letters of STRIDE. Nothing is scanned.</p>
+    <dl class="figures" id="threat-figures"></dl>
+    <table class="stride">
+      <thead><tr><th scope="col">Category</th><th scope="col">Threats in this design</th></tr></thead>
+      <tbody id="stride-body"></tbody>
+    </table>
   </div>
+</main>
 
+<main class="view page" id="tab-report" role="tabpanel" aria-labelledby="t-report" hidden>
+  <div class="inner">
+    <h2>Risk report</h2>
+    <p class="lead" id="report-meta"></p>
+    <dl class="figures" id="report-figures"></dl>
+    <div id="report-tables"></div>
+  </div>
+</main>
+
+<footer class="status">
+  <p><span id="status-nodes"></span><span id="status-conns"></span><span id="status-threats"></span><span id="status-tool"></span></p>
+  <p>By <a href="https://3li.info" rel="author">Ali AlEnezi</a>. The design it opens with is made up.</p>
+</footer>
+
+<div class="menu" id="ctx-menu" role="menu" hidden>
+  <button type="button" role="menuitem" id="ctx-connect">Connect to</button>
+  <button type="button" role="menuitem" id="ctx-duplicate">Duplicate</button>
+  <button type="button" role="menuitem" id="ctx-delete">Delete</button>
 </div>
-
-<!-- STATUS BAR -->
-<div id="statusbar">
-  <div class="status-item"><div class="status-dot"></div><span id="status-nodes">0 components</span></div>
-  <div class="status-sep"></div>
-  <div class="status-item"><span id="status-conns">0 connections</span></div>
-  <div class="status-sep"></div>
-  <div class="status-item"><span id="status-threats">0 threats</span></div>
-  <div class="status-sep"></div>
-  <div class="status-item"><span id="status-tool">Tool: Select</span></div>
-  <div class="status-sep"></div>
-  <div class="status-item" style="margin-left:auto; color: var(--text-3)">SecureArch by Ali AlEnezi · SiteQ8 · github.com/SiteQ8</div>
-</div>
-
-<!-- CONTEXT MENU -->
-<div id="ctx-menu">
-  <div class="ctx-item" id="ctx-properties">⚙ Properties</div>
-  <div class="ctx-item" id="ctx-connect">⤳ Connect to...</div>
-  <div class="ctx-item" id="ctx-duplicate">⎘ Duplicate</div>
-  <div class="ctx-sep"></div>
-  <div class="ctx-item danger" id="ctx-delete">✕ Delete</div>
-</div>
-
-<!-- MODAL -->
-<div id="modal-overlay">
-  <div class="modal" id="modal-content"></div>
-</div>
-
-<!-- TOAST -->
-<div id="toast"></div>
+<dialog class="sheet" id="zone-sheet" aria-labelledby="zone-sheet-name">
+  <h2 id="zone-sheet-name">Add a zone</h2>
+  <p>A zone is a part of the network with one level of trust. A component dropped inside it belongs to it.</p>
+  <div class="picks" id="zone-picks"></div>
+  <button type="button" class="btn" id="zone-cancel">Cancel</button>
+</dialog>
+<div class="toast" id="toast" role="status" hidden></div>
 
 <script>
-// ═══════════════════════════════════════════════════════
-// DATA DEFINITIONS
-// ═══════════════════════════════════════════════════════
+'use strict';
+
+/* ---------- the parts ----------
+   Each type has the threats it usually faces, with their letters in STRIDE, the controls that answer them and the risk
+   it starts with. The ids are written in saved files, so they do not change. */
 const COMPONENTS = {
-  network: [
-    { id:'firewall', name:'Firewall', icon:'🔥', color:'#ff6b35', desc:'L3/L4 filter',
-      threats:['Spoofing','DoS'], controls:['ACL','IDS'], riskBase:'medium' },
-    { id:'waf', name:'WAF', icon:'🛡', color:'#00d4aa', desc:'Web app firewall',
-      threats:['SQLi','XSS','CSRF'], controls:['OWASP','ModSecurity'], riskBase:'medium' },
-    { id:'ids', name:'IDS/IPS', icon:'👁', color:'#a55eea', desc:'Intrusion detection',
-      threats:['Evasion','FP flood'], controls:['Snort','Suricata'], riskBase:'low' },
-    { id:'loadbalancer', name:'Load Balancer', icon:'⚖', color:'#6c8ebf', desc:'Traffic distribution',
-      threats:['DoS','Amplification'], controls:['Rate limit','SSL offload'], riskBase:'medium' },
-    { id:'vpn', name:'VPN Gateway', icon:'🔐', color:'#ffa502', desc:'Encrypted tunnel',
-      threats:['MITM','Weak cipher'], controls:['TLS 1.3','MFA'], riskBase:'low' },
-    { id:'router', name:'Router', icon:'📡', color:'#6c8ebf', desc:'L3 routing',
-      threats:['BGP hijack','ARP spoof'], controls:['BFD','RPKI'], riskBase:'high' },
+  Network: [
+    { id: 'firewall', name: 'Firewall', desc: 'Filters by address and port', risk: 'medium', controls: ['Access lists', 'Deny by default'], threats: [['Address spoofing', 'S'], ['Denial of service', 'D']] },
+    { id: 'waf', name: 'WAF', desc: 'Filters web requests', risk: 'medium', controls: ['OWASP rule set', 'Rules kept up to date'], threats: [['SQL injection', 'T'], ['Cross site scripting', 'T'], ['Cross site request forgery', 'S']] },
+    { id: 'ids', name: 'IDS or IPS', desc: 'Detects intrusions', risk: 'low', controls: ['Tuned signatures', 'Alerts sent to the SIEM'], threats: [['Evasion of its rules', 'R'], ['A flood of false alerts', 'D']] },
+    { id: 'loadbalancer', name: 'Load balancer', desc: 'Spreads the traffic', risk: 'medium', controls: ['Rate limits', 'TLS'], threats: [['Denial of service', 'D'], ['Traffic amplification', 'D']] },
+    { id: 'vpn', name: 'VPN gateway', desc: 'An encrypted tunnel', risk: 'low', controls: ['TLS 1.3', 'Multi factor sign in'], threats: [['Interception on the path', 'I'], ['Weak ciphers', 'I']] },
+    { id: 'router', name: 'Router', desc: 'Routes between networks', risk: 'high', controls: ['Signed routes (RPKI)', 'Static ARP entries'], threats: [['Route hijacking', 'S'], ['ARP spoofing', 'S']] },
   ],
-  compute: [
-    { id:'webserver', name:'Web Server', icon:'🌐', color:'#00d4aa', desc:'HTTP/S service',
-      threats:['RCE','LFI','SSRF'], controls:['CSP','HSTS','TLS'], riskBase:'high' },
-    { id:'appserver', name:'App Server', icon:'⚙', color:'#6c8ebf', desc:'Business logic',
-      threats:['IDOR','Injection','Auth bypass'], controls:['JWT','RBAC'], riskBase:'high' },
-    { id:'apigateway', name:'API Gateway', icon:'🔌', color:'#ff6b35', desc:'API management',
-      threats:['Auth bypass','Rate abuse'], controls:['OAuth2','JWT','API key'], riskBase:'medium' },
-    { id:'container', name:'Container', icon:'📦', color:'#a55eea', desc:'Docker/K8s',
-      threats:['Escape','Privilege esc'], controls:['Seccomp','AppArmor'], riskBase:'high' },
-    { id:'function', name:'Serverless', icon:'λ', color:'#ffa502', desc:'Function/Lambda',
-      threats:['Injection','DoS'], controls:['IAM','VPC'], riskBase:'medium' },
+  Compute: [
+    { id: 'webserver', name: 'Web server', desc: 'Serves the site', risk: 'high', controls: ['Content security policy', 'HSTS', 'TLS'], threats: [['Remote code execution', 'E'], ['File inclusion', 'I'], ['Server side request forgery', 'I']] },
+    { id: 'appserver', name: 'Application server', desc: 'The business logic', risk: 'high', controls: ['Signed tokens', 'Roles and permissions'], threats: [['Access to records of others', 'I'], ['Injection', 'T'], ['Authentication bypass', 'SE']] },
+    { id: 'apigateway', name: 'API gateway', desc: 'One door for the interfaces', risk: 'medium', controls: ['OAuth 2.0', 'Rate limits'], threats: [['Authentication bypass', 'SE'], ['Abuse of its limits', 'D']] },
+    { id: 'container', name: 'Container', desc: 'Docker or Kubernetes', risk: 'high', controls: ['Seccomp profile', 'No root user'], threats: [['Container escape', 'E'], ['Privilege escalation', 'E']] },
+    { id: 'function', name: 'Function', desc: 'Serverless code', risk: 'medium', controls: ['A role for each function', 'Private network'], threats: [['Injection', 'T'], ['Denial of service', 'D']] },
   ],
-  data: [
-    { id:'database', name:'Database', icon:'🗄', color:'#00d4aa', desc:'Data store',
-      threats:['SQLi','Data leak','Dump'], controls:['Encryption','Audit log'], riskBase:'critical' },
-    { id:'cache', name:'Cache/Redis', icon:'⚡', color:'#ffa502', desc:'In-memory store',
-      threats:['Data exposure','Injection'], controls:['AUTH','TLS'], riskBase:'high' },
-    { id:'objectstore', name:'Object Store', icon:'🪣', color:'#6c8ebf', desc:'S3/Blob storage',
-      threats:['Public exposure','ACL misconfig'], controls:['Bucket policy','Encryption'], riskBase:'high' },
-    { id:'backup', name:'Backup Store', icon:'💾', color:'#2ed573', desc:'Backup/archive',
-      threats:['Data theft','No encryption'], controls:['AES-256','Immutable'], riskBase:'medium' },
-    { id:'secrets', name:'Secret Manager', icon:'🗝', color:'#00d4aa', desc:'Vault/KMS',
-      threats:['Key leak','Over-permission'], controls:['HashiCorp Vault','KMS'], riskBase:'critical' },
+  Data: [
+    { id: 'database', name: 'Database', desc: 'Where records live', risk: 'critical', controls: ['Encryption at rest', 'Audit log'], threats: [['SQL injection', 'T'], ['Data leak', 'I'], ['Bulk export of records', 'I']] },
+    { id: 'cache', name: 'Cache', desc: 'Data held in memory', risk: 'high', controls: ['Authentication', 'TLS'], threats: [['Exposed data', 'I'], ['Injection', 'T']] },
+    { id: 'objectstore', name: 'Object store', desc: 'Files and images', risk: 'high', controls: ['Bucket policy', 'Encryption at rest'], threats: [['Public exposure', 'I'], ['Wrong access list', 'I']] },
+    { id: 'backup', name: 'Backup store', desc: 'Copies to recover from', risk: 'medium', controls: ['Encryption at rest', 'Copies nobody can change'], threats: [['Theft of the copies', 'I'], ['Copies without encryption', 'I']] },
+    { id: 'secrets', name: 'Secret manager', desc: 'Keys and passwords', risk: 'critical', controls: ['Hardware protected keys', 'Rotation'], threats: [['Leaked keys', 'I'], ['Too many permissions', 'E']] },
   ],
-  identity: [
-    { id:'idp', name:'Identity Provider', icon:'🪪', color:'#a55eea', desc:'SSO/SAML/OIDC',
-      threats:['Token forgery','Session hijack'], controls:['MFA','PKCE'], riskBase:'critical' },
-    { id:'mfa', name:'MFA Service', icon:'📲', color:'#00d4aa', desc:'2FA/TOTP',
-      threats:['SIM swap','Phishing'], controls:['FIDO2','WebAuthn'], riskBase:'medium' },
-    { id:'pam', name:'PAM/IAM', icon:'🔑', color:'#ffa502', desc:'Privilege access',
-      threats:['Priv escalation','Shadow IT'], controls:['JIT','Zero Trust'], riskBase:'critical' },
+  Identity: [
+    { id: 'idp', name: 'Identity provider', desc: 'Single sign on', risk: 'critical', controls: ['Multi factor sign in', 'PKCE'], threats: [['Forged tokens', 'S'], ['Session hijacking', 'S']] },
+    { id: 'mfa', name: 'MFA service', desc: 'The second factor', risk: 'medium', controls: ['Passkeys (FIDO2)'], threats: [['SIM swap', 'S'], ['Phishing of the code', 'S']] },
+    { id: 'pam', name: 'Privileged access', desc: 'Accounts of administrators', risk: 'critical', controls: ['Access for a limited time', 'Recorded sessions'], threats: [['Privilege escalation', 'E'], ['Accounts it does not know', 'R']] },
   ],
-  external: [
-    { id:'internet', name:'Internet', icon:'🌍', color:'#ff4757', desc:'External network',
-      threats:['All external threats'], controls:['Perimeter defense'], riskBase:'critical' },
-    { id:'client', name:'Client Browser', icon:'💻', color:'#6c8ebf', desc:'End user browser',
-      threats:['XSS','Phishing','Session theft'], controls:['CSP','HTTPS'], riskBase:'medium' },
-    { id:'mobile', name:'Mobile App', icon:'📱', color:'#6c8ebf', desc:'iOS/Android app',
-      threats:['Reverse eng','Jailbreak'], controls:['Certificate pin','RASP'], riskBase:'high' },
-    { id:'thirdparty', name:'3rd Party API', icon:'🔗', color:'#ff6b35', desc:'External service',
-      threats:['Supply chain','Data leak'], controls:['Vetting','Minimal scope'], riskBase:'high' },
+  Outside: [
+    { id: 'internet', name: 'Internet', desc: 'Ground you do not control', risk: 'critical', controls: ['A filtered edge'], threats: [['Attacks from outside', 'STRIDE']] },
+    { id: 'client', name: 'Browser', desc: 'What the customer uses', risk: 'medium', controls: ['Content security policy', 'HTTPS'], threats: [['Cross site scripting', 'T'], ['Phishing', 'S'], ['Session theft', 'S']] },
+    { id: 'mobile', name: 'Mobile app', desc: 'iOS or Android', risk: 'high', controls: ['Certificate pinning', 'Checks while it runs'], threats: [['Reverse engineering', 'I'], ['Jailbroken phones', 'E']] },
+    { id: 'thirdparty', name: 'Partner API', desc: 'A service of a third party', risk: 'high', controls: ['Vetting', 'The least data it needs'], threats: [['A compromised supplier', 'T'], ['Data leak', 'I']] },
   ],
-  monitoring: [
-    { id:'siem', name:'SIEM', icon:'📊', color:'#00d4aa', desc:'Security analytics',
-      threats:['Log injection','Blind spots'], controls:['Correlation rules'], riskBase:'low' },
-    { id:'soar', name:'SOAR', icon:'🤖', color:'#a55eea', desc:'Automated response',
-      threats:['False positives'], controls:['Playbooks'], riskBase:'low' },
-    { id:'waf_monitor', name:'Log Aggregator', icon:'📋', color:'#6c8ebf', desc:'Log collection',
-      threats:['Tampering','Deletion'], controls:['WORM storage'], riskBase:'medium' },
-  ]
+  Monitoring: [
+    { id: 'siem', name: 'SIEM', desc: 'Reads events together', risk: 'low', controls: ['Correlation rules'], threats: [['Forged log entries', 'T'], ['Blind spots', 'R']] },
+    { id: 'soar', name: 'SOAR', desc: 'Responds by itself', risk: 'low', controls: ['Approved playbooks'], threats: [['Acting on a false alert', 'D']] },
+    { id: 'waf_monitor', name: 'Log store', desc: 'Collects the logs', risk: 'medium', controls: ['Storage nobody can rewrite'], threats: [['Tampering with logs', 'T'], ['Deleted logs', 'R']] },
+  ],
 };
-
-const ZONES_DEF = [
-  { id:'external', label:'EXTERNAL', cls:'zone-external' },
-  { id:'dmz', label:'DMZ', cls:'zone-dmz' },
-  { id:'internal', label:'INTERNAL NETWORK', cls:'zone-internal' },
-  { id:'cloud', label:'CLOUD', cls:'zone-cloud' },
+const ICONS = {
+  firewall: '<path d="M3.500 5h17v14h-17zM3.500 9.700h17M3.500 14.300h17M9 5v4.700M15 5v4.700M12 9.700v4.600M6.500 9.700v4.600M17.500 9.700v4.600M9 14.300V19M15 14.300V19"/>',
+  waf: '<path d="M12 3l7.500 2.800v5.400c0 4.600-3.100 8-7.500 9.800-4.400-1.800-7.500-5.200-7.500-9.800V5.800zM10 9.300L7.700 11.800l2.300 2.500M14 9.300l2.300 2.500-2.300 2.500"/>',
+  ids: '<path d="M2.500 12S6 5.800 12 5.800 21.500 12 21.500 12 18 18.200 12 18.200 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.800"/>',
+  loadbalancer: '<path d="M3 12h17M9 12c4 0 3-6.200 8-6.200h3M9 12c4 0 3 6.200 8 6.200h3M17.800 3.600L20 5.800 17.800 8M17.800 9.800L20 12l-2.200 2.200M17.800 16l2.200 2.200-2.200 2.200"/>',
+  vpn: '<path d="M3.500 19.500V13a8.500 8.500 0 0 1 17 0v6.500M10 13v-1.500a2 2 0 0 1 4 0V13"/><rect x="8.500" y="13" width="7" height="6.500" rx="1"/>',
+  router: '<rect x="3" y="13.500" width="18" height="6.500" rx="1.500"/><path d="M7 16.800h.01M10.500 16.800h.01M12 13.500V9.500M8.200 7.700a5.400 5.400 0 0 1 7.600 0M5.800 5a8.800 8.800 0 0 1 12.400 0"/>',
+  webserver: '<rect x="3.500" y="4" width="17" height="6.500" rx="1.500"/><rect x="3.500" y="13.500" width="17" height="6.500" rx="1.500"/><path d="M7 7.250h.01M7 16.750h.01M11 7.250h6M11 16.750h6"/>',
+  appserver: '<circle cx="12" cy="12" r="5.600"/><circle cx="12" cy="12" r="1.900"/><path d="M12 3.400v3M12 17.600v3M3.400 12h3M17.600 12h3M5.900 5.900L8 8M16 16l2.100 2.100M18.100 5.900L16 8M8 16l-2.100 2.100"/>',
+  apigateway: '<path d="M8.500 4.500c-2.400 0-2.600 1-2.600 3.100S5.500 11 3.600 12c1.900 1 2.300 2.300 2.300 4.400s.2 3.100 2.600 3.100M15.500 4.500c2.400 0 2.600 1 2.600 3.100s.4 3.400 2.300 4.400c-1.900 1-2.300 2.300-2.300 4.400s-.2 3.100-2.600 3.100M9 12h5.800M12.800 9.800L15 12l-2.200 2.200"/>',
+  container: '<path d="M12 3.200l8 4.300v9L12 20.800l-8-4.300v-9zM4 7.500l8 4.300 8-4.300M12 11.800v9"/>',
+  function: '<path d="M7 4.500h2.600L16.800 19.500h2.200M11.400 9.200L6 19.500"/>',
+  database: '<ellipse cx="12" cy="5.800" rx="7.500" ry="2.800"/><path d="M4.500 5.800v12.400C4.500 19.700 7.900 21 12 21s7.500-1.300 7.500-2.800V5.800M4.500 12c0 1.500 3.400 2.800 7.500 2.800s7.500-1.300 7.500-2.800"/>',
+  cache: '<path d="M13.500 3L5.500 13.500H11L10 21l8.500-11H13z"/>',
+  objectstore: '<ellipse cx="12" cy="6" rx="8" ry="2.600"/><path d="M4 6l2 12.600c.2 1.200 2.800 2.200 6 2.200s5.800-1 6-2.200L20 6"/>',
+  backup: '<rect x="3.500" y="4" width="17" height="4.500" rx="1"/><path d="M5 8.500v10A1.500 1.500 0 0 0 6.500 20h11a1.500 1.500 0 0 0 1.500-1.500v-10M12 11.300v5.300M9.700 14.400l2.300 2.300 2.300-2.300"/>',
+  secrets: '<circle cx="8" cy="15.700" r="4.200"/><path d="M11 12.700L19.700 4M16.200 7.500l2.800 2.800M13.300 10.400l1.900 1.900"/>',
+  idp: '<rect x="3" y="5" width="18" height="14" rx="1.500"/><circle cx="8.600" cy="10.600" r="2"/><path d="M5.600 15.900c.4-1.700 1.500-2.500 3-2.500s2.600.8 3 2.500M14.500 10h4M14.500 13.500h4"/>',
+  mfa: '<rect x="6.500" y="2.800" width="11" height="18.400" rx="2"/><path d="M9.500 11.500l1.900 1.900 3.300-3.700M11 18.200h2"/>',
+  pam: '<circle cx="9.500" cy="7.500" r="3.500"/><path d="M3.500 20c.3-4 2.700-6.300 6-6.300 1 0 1.900.2 2.700.5M17.200 12.700l3.800 1.400v2.300c0 2-1.500 3.600-3.800 4.600-2.300-1-3.800-2.600-3.800-4.600v-2.300z"/>',
+  internet: '<circle cx="12" cy="12" r="8.800"/><path d="M3.200 12h17.600M12 3.200c2.600 2.600 3.800 5.500 3.800 8.800s-1.200 6.200-3.800 8.800c-2.600-2.600-3.800-5.500-3.800-8.800s1.200-6.200 3.800-8.800z"/>',
+  client: '<rect x="3" y="4.500" width="18" height="12.500" rx="1.500"/><path d="M8.500 20.500h7M12 17v3.500"/>',
+  mobile: '<rect x="6.500" y="2.800" width="11" height="18.400" rx="2"/><path d="M11 18.200h2"/>',
+  thirdparty: '<path d="M10 13.800a4 4 0 0 0 5.900.3l2.700-2.700a4 4 0 0 0-5.700-5.700l-1.300 1.300M14 10.200a4 4 0 0 0-5.900-.3l-2.700 2.700a4 4 0 0 0 5.700 5.700l1.300-1.300"/>',
+  siem: '<path d="M4 4v16h16M7.500 15.500l3.500-4.300 3 2.600L19 8"/>',
+  soar: '<path d="M4.500 11a7.700 7.700 0 0 1 13.300-4.200l1.700 1.700M19.500 4.200v4.300h-4.300M19.500 13a7.700 7.700 0 0 1-13.300 4.200l-1.700-1.700M4.500 19.800v-4.300h4.300"/>',
+  waf_monitor: '<path d="M5 3.500h10l4 4v13H5zM15 3.500v4h4M8.500 11.500h7M8.500 14.500h7M8.500 17.500h4"/>',
+};
+const ZONES = [
+  { id: 'external', name: 'External', about: 'Ground you do not control' },
+  { id: 'dmz', name: 'DMZ', about: 'What faces the internet' },
+  { id: 'internal', name: 'Internal network', about: 'Applications and data' },
+  { id: 'cloud', name: 'Cloud', about: 'Hosted by a provider' },
+];
+const RISKS = ['critical', 'high', 'medium', 'low'];
+const STRIDE = [
+  ['S', 'Spoofing', 'Someone pretends to be a user or a system they are not.'],
+  ['T', 'Tampering', 'Data or code is changed without permission.'],
+  ['R', 'Repudiation', 'An action cannot be traced to whoever did it.'],
+  ['I', 'Information disclosure', 'Data reaches someone who should not see it.'],
+  ['D', 'Denial of service', 'A service is overwhelmed or made unavailable.'],
+  ['E', 'Elevation of privilege', 'Someone gains rights they were not given.'],
+];
+const WEAKNESSES = {
+  internet: [['Input from outside that nothing checks', 'critical', 'Validate it at the first component that receives it']],
+  webserver: [['Server side request forgery', 'high', 'Allow only known destinations, and turn redirects off'], ['Path traversal and file inclusion', 'medium', 'Check the input, and keep the service inside its own folder']],
+  apigateway: [['Broken object level authorization', 'high', 'Check on every request that the caller owns the object']],
+  container: [['Escape from a container with too many rights', 'high', 'Run it without root, with a seccomp profile']],
+  database: [['SQL injection', 'critical', 'Parameterized queries, and a rule in the WAF'], ['Records stored without encryption', 'high', 'Encrypt them with AES-256']],
+  idp: [['Leaked OAuth tokens', 'high', 'Short lived tokens, and PKCE']],
+};
+const has = (...types) => state.nodes.some((n) => types.includes(n.type));
+// what a drawing can show about each control: true, false, or null when a drawing cannot show it
+const CONTROLS = [
+  { name: 'Multi factor authentication', ref: 'NIST SP 800-63B', to: ['idp', 'vpn', 'pam'], seen: () => has('mfa') },
+  { name: 'Encryption at rest', ref: 'ISO 27001 A.8.24', to: ['database', 'cache', 'objectstore', 'backup', 'secrets'], seen: () => null },
+  { name: 'Encryption in transit', ref: 'NIST SP 800-52', all: 'Every connection', seen: () => state.connections.length > 0 && state.connections.every((c) => c.encrypted) },
+  { name: 'Network segmentation', ref: 'CIS Control 12', all: 'Every component', seen: () => new Set(state.nodes.map((n) => n.zone).filter(Boolean)).size > 1 },
+  { name: 'Least privilege', ref: 'NIST SP 800-53 AC-6', to: ['pam', 'secrets', 'container', 'function', 'database'], seen: () => has('pam') },
+  { name: 'Central logging', ref: 'NIST SP 800-92', all: 'Every component', seen: () => has('siem', 'waf_monitor') },
+  { name: 'Web application firewall', ref: 'OWASP Top 10', to: ['webserver', 'apigateway'], seen: () => has('waf') },
+  { name: 'Secrets management', ref: 'ISO 27001 A.5.17', to: ['appserver', 'function', 'container'], seen: () => has('secrets') },
+  { name: 'Vulnerability scanning', ref: 'CIS Control 7', all: 'Every component', seen: () => null },
+  { name: 'Incident response plan', ref: 'NIST SP 800-61', all: 'The whole system', seen: () => null },
 ];
 
-const SECURITY_CONTROLS = [
-  { id:'c1', name:'Multi-Factor Authentication', framework:'NIST SP 800-63', status:'recommended' },
-  { id:'c2', name:'Encryption at Rest (AES-256)', framework:'ISO 27001 A.10', status:'required' },
-  { id:'c3', name:'TLS 1.2+ in Transit', framework:'NIST SP 800-52', status:'required' },
-  { id:'c4', name:'Network Segmentation', framework:'CIS Control 12', status:'required' },
-  { id:'c5', name:'Least Privilege Access', framework:'NIST AC-6', status:'required' },
-  { id:'c6', name:'Audit Logging & SIEM', framework:'SOC2 CC7.2', status:'recommended' },
-  { id:'c7', name:'WAF Deployment', framework:'OWASP Top 10', status:'recommended' },
-  { id:'c8', name:'Vulnerability Scanning', framework:'CIS Control 7', status:'required' },
-  { id:'c9', name:'Incident Response Plan', framework:'NIST SP 800-61', status:'required' },
-  { id:'c10', name:'Secrets Management', framework:'CIS Control 16', status:'required' },
-];
-
-// ═══════════════════════════════════════════════════════
-// STATE
-// ═══════════════════════════════════════════════════════
-let state = {
-  nodes: [],
-  connections: [],
-  zones: [],
-  selectedId: null,
-  activeTool: 'select',
-  connectingFrom: null,
-  zoom: 1,
-  panX: 0, panY: 0,
-  nextId: 1,
-  projectName: 'Untitled Architecture',
-};
-
-// ═══════════════════════════════════════════════════════
-// DOM HELPERS
-// ═══════════════════════════════════════════════════════
+/* ---------- small helpers ---------- */
 const $ = (id) => document.getElementById(id);
-const el = (tag, attrs={}, children=[]) => {
-  const e = document.createElement(tag);
-  Object.entries(attrs).forEach(([k,v]) => {
-    if(k==='className') e.className=v;
-    else if(k==='style') Object.assign(e.style, v);
-    else e.setAttribute(k,v);
-  });
-  children.forEach(c => e.appendChild(typeof c==='string' ? document.createTextNode(c) : c));
-  return e;
-};
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+const many = (n, one) => n + ' ' + one + (n === 1 ? '' : 's');
+const icon = (type) => '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[type] || '') + '</svg>';
+const PARTS = Object.values(COMPONENTS).flat();
+const part = (type) => PARTS.find((p) => p.id === type);
+const zoneName = (id) => (ZONES.find((z) => z.id === id) || {}).name || 'None';
+const LETTERS = Object.fromEntries(PARTS.flatMap((p) => p.threats));
+// threats of files saved before the names were written out in full
+const OLD = { S: /spoof|session|auth|token|sim swap|phish|hijack|csrf/i, T: /tamper|sqli|inject|xss|supply/i, R: /blind|delet|evasion|shadow/i, I: /leak|expos|dump|lfi|ssrf|idor|theft|mitm|cipher|encrypt|reverse|acl/i, D: /dos|flood|amplif|rate|false/i, E: /escal|escape|priv|bypass|rce|permission|jailbreak/i };
+const letters = (t) => LETTERS[t] || (/^all external/i.test(t) ? 'STRIDE' : Object.keys(OLD).filter((k) => OLD[k].test(t)).join('') || 'T');
 
 let toastTimer;
-function showToast(msg) {
-  const t = $('toast');
-  t.textContent = msg; t.style.display='block';
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(()=>t.style.display='none', 2200);
-}
+function toast(text) { $('toast').textContent = text; $('toast').hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { $('toast').hidden = true; }, 2200); }
 
-// ═══════════════════════════════════════════════════════
-// COMPONENT LIBRARY
-// ═══════════════════════════════════════════════════════
-function buildComponentLibrary() {
-  const list = $('component-list');
-  list.innerHTML = '';
-  const search = $('comp-search').value.toLowerCase();
-  Object.entries(COMPONENTS).forEach(([group, items]) => {
-    const filtered = search ? items.filter(i=>i.name.toLowerCase().includes(search)||i.desc.toLowerCase().includes(search)) : items;
-    if(!filtered.length) return;
-    const lbl = el('div',{className:'comp-group-label'},[group.toUpperCase()]);
-    list.appendChild(lbl);
-    filtered.forEach(comp => {
-      const item = el('div',{className:'comp-item'});
-      item.dataset.compId = comp.id;
-      item.draggable = true;
-      item.innerHTML = `
-        <div class="comp-icon" style="background:${comp.color}22;border:1px solid ${comp.color}44">${comp.icon}</div>
-        <div class="comp-meta">
-          <div class="comp-name">${comp.name}</div>
-          <div class="comp-desc">${comp.desc}</div>
-        </div>`;
-      item.addEventListener('dragstart', e => {
-        e.dataTransfer.setData('compId', comp.id);
-        e.dataTransfer.effectAllowed = 'copy';
-      });
-      list.appendChild(item);
-    });
-  });
-}
-$('comp-search').addEventListener('input', buildComponentLibrary);
-buildComponentLibrary();
+/* ---------- state ---------- */
+const state = { nodes: [], connections: [], zones: [], nextId: 1, projectName: 'Untitled architecture' };
+const view = { selected: null, tool: 'select', from: null, zoom: 1, x: 0, y: 0 };
+const canvas = $('canvas'), world = $('world');
+const find = (id) => state.nodes.find((n) => n.id === id);
 
-// ═══════════════════════════════════════════════════════
-// CANVAS DRAG-DROP FROM LIBRARY
-// ═══════════════════════════════════════════════════════
-const canvasWrapper = $('canvas-wrapper');
-canvasWrapper.addEventListener('dragover', e => { e.preventDefault(); e.dataTransfer.dropEffect='copy'; });
-canvasWrapper.addEventListener('drop', e => {
+/* ---------- the library ---------- */
+function drawLibrary() {
+  const q = $('comp-search').value.trim().toLowerCase();
+  $('component-list').innerHTML = Object.entries(COMPONENTS).map(([group, items]) => {
+    const shown = items.filter((p) => !q || (p.name + ' ' + p.desc + ' ' + group).toLowerCase().includes(q));
+    return shown.length ? '<h3 class="group-name">' + group + '</h3>' + shown.map((p) => '<button type="button" class="part" draggable="true" data-type="' + p.id + '">' + icon(p.id) + '<span><b>' + p.name + '</b><small>' + p.desc + '</small></span></button>').join('') : '';
+  }).join('') || '<p class="group-name">Nothing by that name.</p>';
+}
+$('comp-search').addEventListener('input', drawLibrary);
+$('component-list').addEventListener('dragstart', (e) => { const b = e.target.closest('.part'); if (b) { e.dataTransfer.setData('text/plain', b.dataset.type); e.dataTransfer.effectAllowed = 'copy'; } });
+$('component-list').addEventListener('click', (e) => {
+  const b = e.target.closest('.part'); if (!b) return;
+  const r = canvas.getBoundingClientRect(), p = toWorld(r.left + r.width / 2, r.top + r.height / 2);
+  let x = p.x - 32, y = p.y - 40;
+  while (state.nodes.some((n) => Math.abs(n.x - x) < 40 && Math.abs(n.y - y) < 40)) { x += 44; y += 44; }
+  select(addNode(part(b.dataset.type), x, y).id);
+});
+canvas.addEventListener('dragover', (e) => { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; });
+canvas.addEventListener('drop', (e) => {
   e.preventDefault();
-  const compId = e.dataTransfer.getData('compId');
-  if(!compId) return;
-  const allComps = Object.values(COMPONENTS).flat();
-  const def = allComps.find(c=>c.id===compId);
-  if(!def) return;
-  const rect = canvasWrapper.getBoundingClientRect();
-  const x = (e.clientX - rect.left - state.panX) / state.zoom - 28;
-  const y = (e.clientY - rect.top - state.panY) / state.zoom - 28;
-  addNode(def, x, y);
+  const p = part(e.dataTransfer.getData('text/plain')); if (!p) return;
+  const at = toWorld(e.clientX, e.clientY);
+  select(addNode(p, at.x - 32, at.y - 32).id);
 });
 
-// ═══════════════════════════════════════════════════════
-// NODE MANAGEMENT
-// ═══════════════════════════════════════════════════════
-function findCompDef(type) {
-  return Object.values(COMPONENTS).flat().find(c=>c.id===type);
+/* ---------- components on the canvas ---------- */
+function toWorld(x, y) { const r = canvas.getBoundingClientRect(); return { x: (x - r.left - view.x) / view.zoom, y: (y - r.top - view.y) / view.zoom }; }
+function zoneAt(n) { return [...state.zones].reverse().find((z) => n.x + 32 >= z.x && n.x + 32 <= z.x + z.w && n.y + 32 >= z.y && n.y + 32 <= z.y + z.h); }
+function addNode(p, x, y) {
+  const n = { id: 'n' + state.nextId++, type: p.id, name: p.name, x, y, zone: null, risk: p.risk, notes: '', controls: [...p.controls], threats: p.threats.map((t) => t[0]) };
+  const z = zoneAt(n); if (z) n.zone = z.type;
+  state.nodes.push(n); drawNode(n); refresh();
+  return n;
 }
+function drawNode(n) {
+  const old = $('node-' + n.id), box = document.createElement('div');
+  box.className = 'node' + (view.selected === n.id ? ' selected' : '') + (view.from === n.id ? ' from' : '');
+  box.id = 'node-' + n.id; box.tabIndex = 0; box.setAttribute('role', 'button');
+  box.setAttribute('aria-label', n.name + ', ' + n.risk + ' risk, ' + many(n.threats.length, 'threat'));
+  box.style.left = n.x + 'px'; box.style.top = n.y + 'px';
+  box.innerHTML = '<div class="tile">' + icon(n.type) + (n.risk === 'low' ? '' : '<b class="count ' + n.risk + '" title="' + many(n.threats.length, 'threat') + ', ' + n.risk + ' risk">' + n.threats.length + '</b>') +
+    '<button type="button" class="port" tabindex="-1" aria-label="Connect from here" title="Connect from here"></button></div><div class="label">' + esc(n.name) + '</div>';
+  if (old) old.replaceWith(box); else world.appendChild(box);
 
-function addNode(def, x, y) {
-  const node = {
-    id: 'n'+(state.nextId++),
-    type: def.id,
-    name: def.name,
-    x, y,
-    zone: null,
-    risk: def.riskBase,
-    notes: '',
-    controls: [...(def.controls||[])],
-    threats: [...(def.threats||[])],
-    authenticated: false,
-    encrypted: false,
-  };
-  state.nodes.push(node);
-  renderNode(node);
-  updateStatus();
-  updateMinimap();
-  return node;
-}
-
-function renderNode(node) {
-  const def = findCompDef(node.type);
-  const existing = document.getElementById('node-'+node.id);
-  if(existing) existing.remove();
-
-  const el_node = document.createElement('div');
-  el_node.className = 'arch-node';
-  el_node.id = 'node-'+node.id;
-  el_node.style.left = node.x+'px';
-  el_node.style.top = node.y+'px';
-
-  const riskLevel = computeRisk(node);
-  const badge = riskLevel!=='low' ? `<div class="node-threat-badge ${riskLevel}">${node.threats.length}</div>` : '';
-
-  el_node.innerHTML = `
-    <div class="node-box" style="border-color:${def?def.color+'44':''}">
-      <span style="font-size:22px">${def?def.icon:'?'}</span>
-      ${badge}
-      <div class="connect-handle" data-node="${node.id}"></div>
-    </div>
-    <div class="node-label">${node.name}</div>`;
-
-  // SELECT
-  el_node.addEventListener('mousedown', e => {
-    if(e.button!==0) return;
-    if(state.activeTool==='connect') {
-      handleConnectionClick(node.id);
-      e.stopPropagation();
-      return;
-    }
+  box.querySelector('.port').addEventListener('pointerdown', (e) => { e.stopPropagation(); setTool('connect'); connectClick(n.id); });
+  box.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
     e.stopPropagation();
-    selectNode(node.id);
-    startDragNode(e, node);
+    if (view.tool === 'connect') { connectClick(n.id); return; }
+    select(n.id);
+    const x = n.x, y = n.y, before = zoneAt(n);
+    drag(e, (dx, dy) => { n.x = x + dx; n.y = y + dy; const d = $('node-' + n.id); d.style.left = n.x + 'px'; d.style.top = n.y + 'px'; drawConnections(); drawMap(); }, () => settle(n, before));
   });
+  box.addEventListener('contextmenu', (e) => { e.preventDefault(); select(n.id); openMenu(e.clientX, e.clientY); });
+}
+// a component belongs to the zone it stands in
+function settle(n, before) {
+  const now = zoneAt(n), was = n.zone;
+  if (now) n.zone = now.type; else if (before) n.zone = null;
+  if (n.zone !== was && view.selected === n.id) drawProps();
+}
+function drag(e, move, end) {
+  const x = e.clientX, y = e.clientY;
+  const go = (m) => move((m.clientX - x) / view.zoom, (m.clientY - y) / view.zoom);
+  const stop = () => { removeEventListener('pointermove', go); removeEventListener('pointerup', stop); removeEventListener('pointercancel', stop); if (end) end(); };
+  addEventListener('pointermove', go); addEventListener('pointerup', stop); addEventListener('pointercancel', stop);
+}
 
-  // CONNECT HANDLE
-  el_node.querySelector('.connect-handle').addEventListener('mousedown', e => {
-    e.stopPropagation();
-    e.preventDefault();
-    setTool('connect');
-    handleConnectionClick(node.id);
+/* ---------- connections ---------- */
+function connectClick(id) {
+  if (!view.from) { view.from = id; drawNode(find(id)); status(); return; }
+  const from = view.from; view.from = null;
+  if (from !== id && !state.connections.some((c) => c.from === from && c.to === id)) {
+    const c = { id: 'e' + state.nextId++, from, to: id, protocol: 'HTTPS', encrypted: true, trusted: true };
+    state.connections.push(c); setTool('select'); refresh(); select('conn-' + c.id);
+  } else setTool('select');
+  if (find(from)) drawNode(find(from));
+}
+function drawConnections() {
+  const svg = $('connections-svg'), ends = {};
+  svg.querySelectorAll('g').forEach((g) => g.remove());
+  const put = (id, side, key) => { const k = id + side, p = { key }; (ends[k] = ends[k] || { id, side, list: [] }).list.push(p); return p; };
+  // each line leaves the side that faces the other end, and the lines of one side stand apart
+  const lines = state.connections.map((c) => {
+    const a = find(c.from), b = find(c.to); if (!a || !b) return null;
+    const dx = b.x - a.x, dy = b.y - a.y, flat = Math.abs(dx) >= Math.abs(dy);
+    const sa = flat ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'bottom' : 'top'), sb = { right: 'left', left: 'right', bottom: 'top', top: 'bottom' }[sa];
+    return { c, a, b, flat, p: put(a.id, sa, flat ? b.y : b.x), q: put(b.id, sb, flat ? a.y : a.x) };
+  }).filter(Boolean);
+  Object.values(ends).forEach(({ id, side, list }) => {
+    const n = find(id), step = Math.min(16, 40 / Math.max(1, list.length - 1));
+    list.sort((p, q) => p.key - q.key).forEach((p, i) => {
+      const d = 32 + (i - (list.length - 1) / 2) * step;
+      p.x = side === 'left' ? n.x - 2 : side === 'right' ? n.x + 66 : n.x + d;
+      p.y = side === 'top' ? n.y - 2 : side === 'bottom' ? n.y + 66 + (find(id).name ? 24 : 0) : n.y + d;
+    });
   });
-
-  // CONTEXT MENU
-  el_node.addEventListener('contextmenu', e => {
-    e.preventDefault();
-    selectNode(node.id);
-    showCtxMenu(e.clientX, e.clientY);
-  });
-
-  $('canvas-inner').appendChild(el_node);
-}
-
-function selectNode(id) {
-  document.querySelectorAll('.arch-node').forEach(n=>n.classList.remove('selected'));
-  if(id) document.getElementById('node-'+id)?.classList.add('selected');
-  state.selectedId = id;
-  renderPropsPanel();
-}
-
-function deleteNode(id) {
-  state.nodes = state.nodes.filter(n=>n.id!==id);
-  state.connections = state.connections.filter(c=>c.from!==id&&c.to!==id);
-  document.getElementById('node-'+id)?.remove();
-  selectNode(null);
-  renderConnections();
-  updateStatus();
-  updateMinimap();
-  showToast('Component deleted');
-}
-
-// ═══════════════════════════════════════════════════════
-// DRAG NODE
-// ═══════════════════════════════════════════════════════
-function startDragNode(e, node) {
-  const startX = e.clientX;
-  const startY = e.clientY;
-  const origX = node.x;
-  const origY = node.y;
-
-  const onMove = (me) => {
-    const dx = (me.clientX - startX) / state.zoom;
-    const dy = (me.clientY - startY) / state.zoom;
-    node.x = origX + dx;
-    node.y = origY + dy;
-    const el_node = document.getElementById('node-'+node.id);
-    if(el_node) { el_node.style.left=node.x+'px'; el_node.style.top=node.y+'px'; }
-    renderConnections();
-    updateMinimap();
-  };
-  const onUp = () => {
-    document.removeEventListener('mousemove', onMove);
-    document.removeEventListener('mouseup', onUp);
-  };
-  document.addEventListener('mousemove', onMove);
-  document.addEventListener('mouseup', onUp);
-}
-
-// ═══════════════════════════════════════════════════════
-// CONNECTIONS
-// ═══════════════════════════════════════════════════════
-function handleConnectionClick(nodeId) {
-  if(!state.connectingFrom) {
-    state.connectingFrom = nodeId;
-    document.getElementById('node-'+nodeId)?.classList.add('connecting-source');
-    showToast('Click target component to connect');
-    $('status-tool').textContent = 'Tool: Connect — select target';
-  } else {
-    if(state.connectingFrom !== nodeId) {
-      const exists = state.connections.find(c=>c.from===state.connectingFrom&&c.to===nodeId);
-      if(!exists) {
-        state.connections.push({
-          id:'e'+(state.nextId++),
-          from: state.connectingFrom,
-          to: nodeId,
-          protocol: 'HTTPS',
-          encrypted: true,
-          trusted: true,
-        });
-        renderConnections();
-        updateStatus();
-        updateMinimap();
-        showToast('Connection created');
-      }
-    }
-    document.getElementById('node-'+state.connectingFrom)?.classList.remove('connecting-source');
-    state.connectingFrom = null;
-    setTool('select');
-  }
-}
-
-function getNodeCenter(nodeId) {
-  const node = state.nodes.find(n=>n.id===nodeId);
-  if(!node) return null;
-  return { x: node.x+32, y: node.y+32 };
-}
-
-function renderConnections() {
-  const svg = $('connections-svg');
-  svg.querySelectorAll('.conn-line,.conn-label').forEach(e=>e.remove());
-
-  state.connections.forEach(conn => {
-    const a = getNodeCenter(conn.from);
-    const b = getNodeCenter(conn.to);
-    if(!a||!b) return;
-
-    const dx = b.x-a.x, dy = b.y-a.y;
-    const len = Math.sqrt(dx*dx+dy*dy)||1;
-    const cx1 = a.x + dx*0.4 - dy*0.2;
-    const cy1 = a.y + dy*0.4 + dx*0.2;
-
-    const path = document.createElementNS('http://www.w3.org/2000/svg','path');
-    path.setAttribute('d',`M${a.x},${a.y} Q${cx1},${cy1} ${b.x},${b.y}`);
-    path.classList.add('conn-line');
-    if(!conn.trusted) path.classList.add('untrusted');
-    if(conn.encrypted) path.classList.add('encrypted');
-    if(!conn.trusted) path.setAttribute('marker-end','url(#arrow-red)');
-    else if(conn.encrypted) path.setAttribute('marker-end','url(#arrow-green)');
-    else path.setAttribute('marker-end','url(#arrow)');
-    path.dataset.connId = conn.id;
-    path.style.pointerEvents='stroke';
-    path.style.cursor='pointer';
-    path.addEventListener('click',()=>{ selectConnection(conn.id); });
-    svg.appendChild(path);
-
-    const midX = (a.x+cx1+b.x)/3, midY = (a.y+cy1+b.y)/3;
-    const text = document.createElementNS('http://www.w3.org/2000/svg','text');
-    text.classList.add('conn-label');
-    text.setAttribute('x',midX); text.setAttribute('y',midY-6);
-    text.setAttribute('text-anchor','middle');
-    text.textContent = conn.protocol||'';
-    svg.appendChild(text);
+  lines.forEach(({ c, flat, p, q }) => {
+    const mx = (p.x + q.x) / 2, my = (p.y + q.y) / 2, on = view.selected === 'conn-' + c.id;
+    const d = flat ? 'M' + p.x + ' ' + p.y + 'C' + mx + ' ' + p.y + ' ' + mx + ' ' + q.y + ' ' + q.x + ' ' + q.y : 'M' + p.x + ' ' + p.y + 'C' + p.x + ' ' + my + ' ' + q.x + ' ' + my + ' ' + q.x + ' ' + q.y;
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'), text = String(c.protocol || ''), w = text.length * 7.6 + 14;
+    g.innerHTML = '<path class="wire' + (c.encrypted ? '' : ' open') + (c.trusted ? '' : ' bad') + (on ? ' selected' : '') + '" d="' + d + '" marker-end="url(#tip' + (on ? '-on' : c.trusted ? '' : '-bad') + ')"/><path class="hit" d="' + d + '"/>' +
+      (text ? '<g class="tag"><rect x="' + (mx - w / 2) + '" y="' + (my - 11) + '" width="' + w + '" height="22" rx="4"/><text x="' + mx + '" y="' + (my + 4) + '" text-anchor="middle">' + esc(text) + '</text></g>' : '');
+    g.querySelector('.hit').addEventListener('pointerdown', (e) => { e.stopPropagation(); select('conn-' + c.id); });
+    svg.appendChild(g);
   });
 }
 
-function selectConnection(id) {
-  state.selectedId = 'conn-'+id;
-  renderPropsPanel();
+/* ---------- zones ---------- */
+function addZone(type, box) {
+  const b = bounds() || [0, 0, 0, -32];
+  const z = Object.assign({ id: 'z' + state.nextId++, type, x: b[0], y: b[3] + 32, w: 300, h: 180 }, box);
+  state.zones.push(z); drawZone(z); refresh();
+  return z;
 }
-
-// ═══════════════════════════════════════════════════════
-// ZONES
-// ═══════════════════════════════════════════════════════
-function addZone(type) {
-  const def = ZONES_DEF.find(z=>z.id===type) || ZONES_DEF[0];
-  const zone = {
-    id: 'z'+(state.nextId++),
-    type: def.id,
-    label: def.label,
-    cls: def.cls,
-    x: 80 + Math.random()*200,
-    y: 80 + Math.random()*100,
-    w: 250, h: 180,
-  };
-  state.zones.push(zone);
-  renderZone(zone);
-  return zone;
-}
-
-function renderZone(zone) {
-  const existing = document.getElementById('zone-'+zone.id);
-  if(existing) existing.remove();
-
-  const el_zone = document.createElement('div');
-  el_zone.className = 'zone '+zone.cls;
-  el_zone.id = 'zone-'+zone.id;
-  el_zone.style.left=zone.x+'px'; el_zone.style.top=zone.y+'px';
-  el_zone.style.width=zone.w+'px'; el_zone.style.height=zone.h+'px';
-  el_zone.innerHTML=`<div class="zone-label">${zone.label}</div>`;
-
-  el_zone.addEventListener('mousedown', e=>{
-    if(e.button!==0) return;
-    const startX=e.clientX, startY=e.clientY, ox=zone.x, oy=zone.y;
-    const move=me=>{
-      zone.x=ox+(me.clientX-startX)/state.zoom;
-      zone.y=oy+(me.clientY-startY)/state.zoom;
-      el_zone.style.left=zone.x+'px'; el_zone.style.top=zone.y+'px';
-    };
-    const up=()=>{ document.removeEventListener('mousemove',move); document.removeEventListener('mouseup',up); };
-    document.addEventListener('mousemove',move); document.addEventListener('mouseup',up);
+function drawZone(z) {
+  const old = $('zone-' + z.id), box = document.createElement('div');
+  box.className = 'zone ' + z.type + (view.selected === 'zone-' + z.id ? ' selected' : ''); box.id = 'zone-' + z.id;
+  const place = () => { box.style.left = z.x + 'px'; box.style.top = z.y + 'px'; box.style.width = z.w + 'px'; box.style.height = z.h + 'px'; };
+  place(); box.innerHTML = '<div class="zone-name">' + zoneName(z.type) + '</div><div class="grip"></div>';
+  if (old) old.replaceWith(box); else world.insertBefore(box, $('connections-svg'));
+  const done = () => { state.nodes.forEach((n) => { const now = zoneAt(n); if (now) n.zone = now.type; }); };
+  box.querySelector('.grip').addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return; e.stopPropagation(); select('zone-' + z.id); const w = z.w, h = z.h;
+    drag(e, (dx, dy) => { z.w = Math.max(140, w + dx); z.h = Math.max(110, h + dy); const b = $('zone-' + z.id); b.style.width = z.w + 'px'; b.style.height = z.h + 'px'; drawMap(); }, done);
   });
-
-  // Insert before nodes
-  const inner = $('canvas-inner');
-  const firstNode = inner.querySelector('.arch-node');
-  inner.insertBefore(el_zone, firstNode||$('connections-svg').nextSibling||null);
+  box.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 || e.altKey || view.tool === 'connect') return; e.stopPropagation(); select('zone-' + z.id); const x = z.x, y = z.y;
+    drag(e, (dx, dy) => { z.x = x + dx; z.y = y + dy; const b = $('zone-' + z.id); b.style.left = z.x + 'px'; b.style.top = z.y + 'px'; drawMap(); }, done);
+  });
 }
+$('zone-picks').innerHTML = ZONES.map((z) => '<button type="button" class="pick ' + z.id + '" data-zone="' + z.id + '"><b>' + z.name + '</b>' + z.about + '</button>').join('');
+$('zone-picks').addEventListener('click', (e) => { const b = e.target.closest('[data-zone]'); if (b) { $('zone-sheet').close(); select('zone-' + addZone(b.dataset.zone).id); fit(); } });
+$('zone-cancel').onclick = () => $('zone-sheet').close();
 
-// ═══════════════════════════════════════════════════════
-// PROPS PANEL
-// ═══════════════════════════════════════════════════════
-function computeRisk(node) {
-  const r = node.risk;
-  return r==='critical'?'high': r||'medium';
+/* ---------- selection and properties ---------- */
+function select(id) {
+  view.selected = id;
+  document.querySelectorAll('.node.selected, .zone.selected').forEach((e) => e.classList.remove('selected'));
+  if (id && !id.startsWith('conn-')) (id.startsWith('zone-') ? $(id) : $('node-' + id)).classList.add('selected');
+  drawConnections(); drawProps();
 }
-
-function renderPropsPanel() {
-  const panel = $('props-panel');
-  if(!state.selectedId) {
-    panel.innerHTML=`<div class="no-selection"><div class="no-selection-icon">🔍</div>Select a component to view and edit its security properties</div>`;
+function remove() {
+  const id = view.selected; if (!id) return;
+  if (id.startsWith('conn-')) state.connections = state.connections.filter((c) => 'conn-' + c.id !== id);
+  else if (id.startsWith('zone-')) { state.zones = state.zones.filter((z) => 'zone-' + z.id !== id); $(id).remove(); }
+  else { state.nodes = state.nodes.filter((n) => n.id !== id); state.connections = state.connections.filter((c) => c.from !== id && c.to !== id); $('node-' + id).remove(); }
+  select(null); refresh();
+}
+const options = (list, now) => list.map(([v, t]) => '<option value="' + v + '"' + (v === now ? ' selected' : '') + '>' + t + '</option>').join('');
+const YES = (yes, no) => [['1', yes], ['0', no]];
+function drawProps() {
+  const box = $('props-panel'), id = view.selected;
+  if (!id) {
+    box.innerHTML = '<div><h2>Nothing selected</h2><p>Press a component, a connection or a zone to see it here and change it.</p></div><div><h3 class="keys-name">Keys</h3><dl class="keys">' +
+      [['V', 'Select'], ['C', 'Connect two components'], ['Z', 'Add a zone'], ['F', 'Fit to the screen'], ['Del', 'Delete what is selected'], ['Arrows', 'Move the component'], ['Wheel', 'Zoom'], ['Esc', 'Cancel']].map(([k, t]) => '<dt>' + k + '</dt><dd>' + t + '</dd>').join('') + '</dl></div>';
     return;
   }
-
-  if(state.selectedId.startsWith('conn-')) {
-    const connId = state.selectedId.replace('conn-','');
-    const conn = state.connections.find(c=>c.id===connId);
-    if(!conn) return;
-    panel.innerHTML=`
-      <div class="props-title">Connection</div>
-      <div class="prop-group">
-        <div class="prop-label">Protocol</div>
-        <input class="prop-input" id="prop-protocol" value="${conn.protocol||'HTTPS'}">
-      </div>
-      <div class="prop-group">
-        <div class="prop-label">Encryption</div>
-        <select class="prop-select" id="prop-enc">
-          <option value="1" ${conn.encrypted?'selected':''}>Encrypted (TLS)</option>
-          <option value="0" ${!conn.encrypted?'selected':''}>Unencrypted</option>
-        </select>
-      </div>
-      <div class="prop-group">
-        <div class="prop-label">Trust Level</div>
-        <select class="prop-select" id="prop-trust">
-          <option value="1" ${conn.trusted?'selected':''}>Trusted</option>
-          <option value="0" ${!conn.trusted?'selected':''}>Untrusted</option>
-        </select>
-      </div>
-      <div style="margin-top:8px">
-        <button class="btn btn-danger" id="prop-del-conn" style="width:100%">Delete Connection</button>
-      </div>`;
-    $('prop-protocol').addEventListener('input', e=>{ conn.protocol=e.target.value; renderConnections(); });
-    $('prop-enc').addEventListener('change', e=>{ conn.encrypted=e.target.value==='1'; renderConnections(); });
-    $('prop-trust').addEventListener('change', e=>{ conn.trusted=e.target.value==='1'; renderConnections(); });
-    $('prop-del-conn').addEventListener('click',()=>{
-      state.connections=state.connections.filter(c=>c.id!==connId);
-      renderConnections(); state.selectedId=null; renderPropsPanel(); updateStatus();
-    });
-    return;
-  }
-
-  const node = state.nodes.find(n=>n.id===state.selectedId);
-  if(!node) { renderPropsPanel(); return; }
-  const def = findCompDef(node.type);
-  const riskLevel = computeRisk(node);
-
-  panel.innerHTML=`
-    <div class="props-title">${def?def.icon:''} ${node.name}</div>
-    <div class="prop-group">
-      <div class="prop-label">Label</div>
-      <input class="prop-input" id="prop-name" value="${node.name}">
-    </div>
-    <div class="prop-group">
-      <div class="prop-label">Network Zone</div>
-      <select class="prop-select" id="prop-zone">
-        <option value="">None</option>
-        ${ZONES_DEF.map(z=>`<option value="${z.id}" ${node.zone===z.id?'selected':''}>${z.label}</option>`).join('')}
-      </select>
-    </div>
-    <div class="prop-group">
-      <div class="prop-label">Risk Level</div>
-      <select class="prop-select" id="prop-risk">
-        <option value="low" ${node.risk==='low'?'selected':''}>Low</option>
-        <option value="medium" ${node.risk==='medium'?'selected':''}>Medium</option>
-        <option value="high" ${node.risk==='high'?'selected':''}>High</option>
-        <option value="critical" ${node.risk==='critical'?'selected':''}>Critical</option>
-      </select>
-    </div>
-    <div class="prop-group">
-      <div class="prop-label">Threats Identified</div>
-      <div class="threat-list">
-        ${node.threats.map(t=>`
-          <div class="threat-item">
-            <div class="threat-dot ${riskLevel}"></div>
-            <div class="threat-text">${t}</div>
-          </div>`).join('')}
-        ${!node.threats.length?'<div style="font-size:10px;color:var(--text-3)">No threats defined</div>':''}
-      </div>
-    </div>
-    <div class="prop-group">
-      <div class="prop-label">Applied Controls</div>
-      <div class="threat-list">
-        ${node.controls.map(c=>`
-          <div class="threat-item">
-            <div class="threat-dot low"></div>
-            <div class="threat-text">${c}</div>
-          </div>`).join('')}
-        ${!node.controls.length?'<div style="font-size:10px;color:var(--text-3)">No controls defined</div>':''}
-      </div>
-    </div>
-    <div class="prop-group">
-      <div class="prop-label">Notes</div>
-      <textarea class="prop-textarea" id="prop-notes">${node.notes}</textarea>
-    </div>
-    <div style="margin-top:8px;display:flex;gap:6px">
-      <button class="btn btn-danger" id="prop-del-node" style="flex:1">Delete</button>
-    </div>`;
-
-  $('prop-name').addEventListener('input', e=>{
-    node.name=e.target.value;
-    const nl=document.querySelector(`#node-${node.id} .node-label`);
-    if(nl) nl.textContent=node.name;
-  });
-  $('prop-zone').addEventListener('change', e=>{ node.zone=e.target.value; });
-  $('prop-risk').addEventListener('change', e=>{ node.risk=e.target.value; renderNode(node); });
-  $('prop-notes').addEventListener('input', e=>{ node.notes=e.target.value; });
-  $('prop-del-node').addEventListener('click',()=>deleteNode(node.id));
-}
-
-// ═══════════════════════════════════════════════════════
-// TOOLS
-// ═══════════════════════════════════════════════════════
-function setTool(tool) {
-  state.activeTool = tool;
-  document.querySelectorAll('.tool-btn').forEach(b=>b.classList.remove('active'));
-  document.getElementById('tool-'+tool)?.classList.add('active');
-  canvasWrapper.style.cursor = tool==='connect'?'crosshair':tool==='zone'?'cell':'default';
-  $('status-tool').textContent = 'Tool: '+tool.charAt(0).toUpperCase()+tool.slice(1);
-  if(tool!=='connect') {
-    if(state.connectingFrom) {
-      document.getElementById('node-'+state.connectingFrom)?.classList.remove('connecting-source');
-      state.connectingFrom=null;
-    }
-  }
-}
-
-$('tool-select').addEventListener('click',()=>setTool('select'));
-$('tool-connect').addEventListener('click',()=>setTool('connect'));
-$('tool-delete').addEventListener('click',()=>{
-  if(state.selectedId&&!state.selectedId.startsWith('conn-')) deleteNode(state.selectedId);
-});
-$('tool-fit').addEventListener('click',()=>fitToScreen());
-$('tool-zone').addEventListener('click',()=>{
-  showZoneModal();
-});
-
-function showZoneModal() {
-  const m = $('modal-content');
-  m.innerHTML=`
-    <h2>Add Security Zone</h2>
-    <p>Security zones help organize components and visualize network boundaries.</p>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px">
-      ${ZONES_DEF.map(z=>`
-        <div class="zone ${z.cls}" style="position:relative;padding:12px;cursor:pointer;border-radius:6px" data-zone="${z.id}">
-          <div class="zone-label" style="margin:0">${z.label}</div>
-          <div style="font-size:10px;margin-top:4px;opacity:0.5">Click to add</div>
-        </div>`).join('')}
-    </div>
-    <div class="modal-footer">
-      <button class="btn" id="modal-cancel">Cancel</button>
-    </div>`;
-  $('modal-overlay').classList.add('open');
-  m.querySelectorAll('[data-zone]').forEach(el=>{
-    el.addEventListener('click',()=>{
-      addZone(el.dataset.zone);
-      $('modal-overlay').classList.remove('open');
-      showToast(`${el.dataset.zone.toUpperCase()} zone added`);
-    });
-  });
-  $('modal-cancel').addEventListener('click',()=>$('modal-overlay').classList.remove('open'));
-}
-
-// ═══════════════════════════════════════════════════════
-// CANVAS PAN & ZOOM
-// ═══════════════════════════════════════════════════════
-function applyTransform() {
-  $('canvas-inner').style.transform=`translate(${state.panX}px,${state.panY}px) scale(${state.zoom})`;
-  $('zoom-label').textContent=Math.round(state.zoom*100)+'%';
-}
-
-canvasWrapper.addEventListener('wheel', e=>{
-  e.preventDefault();
-  const delta = e.deltaY > 0 ? 0.9 : 1.1;
-  const newZoom = Math.min(3, Math.max(0.2, state.zoom*delta));
-  const rect = canvasWrapper.getBoundingClientRect();
-  const cx = e.clientX - rect.left;
-  const cy = e.clientY - rect.top;
-  state.panX = cx - (cx-state.panX)*(newZoom/state.zoom);
-  state.panY = cy - (cy-state.panY)*(newZoom/state.zoom);
-  state.zoom = newZoom;
-  applyTransform();
-}, {passive:false});
-
-let isPanning=false, panStartX=0, panStartY=0;
-canvasWrapper.addEventListener('mousedown', e=>{
-  if(e.button===1||e.button===2||(e.button===0&&e.altKey)) {
-    isPanning=true; panStartX=e.clientX-state.panX; panStartY=e.clientY-state.panY;
-    canvasWrapper.style.cursor='grabbing'; e.preventDefault();
-  } else if(e.button===0&&state.activeTool==='select') {
-    selectNode(null);
-  }
-});
-document.addEventListener('mousemove', e=>{
-  if(!isPanning) return;
-  state.panX=e.clientX-panStartX; state.panY=e.clientY-panStartY;
-  applyTransform();
-});
-document.addEventListener('mouseup', e=>{
-  if(!isPanning) return;
-  isPanning=false;
-  canvasWrapper.style.cursor=state.activeTool==='connect'?'crosshair':'default';
-});
-
-$('zoom-in').addEventListener('click',()=>{
-  state.zoom=Math.min(3,state.zoom*1.2); applyTransform();
-});
-$('zoom-out').addEventListener('click',()=>{
-  state.zoom=Math.max(0.2,state.zoom/1.2); applyTransform();
-});
-
-function fitToScreen() {
-  if(!state.nodes.length) return;
-  const xs=state.nodes.map(n=>n.x), ys=state.nodes.map(n=>n.y);
-  const minX=Math.min(...xs)-60, minY=Math.min(...ys)-60;
-  const maxX=Math.max(...xs)+120, maxY=Math.max(...ys)+120;
-  const rect=canvasWrapper.getBoundingClientRect();
-  const scaleX=rect.width/(maxX-minX), scaleY=rect.height/(maxY-minY);
-  state.zoom=Math.min(scaleX,scaleY,1.5);
-  state.panX=-minX*state.zoom+(rect.width-(maxX-minX)*state.zoom)/2;
-  state.panY=-minY*state.zoom+(rect.height-(maxY-minY)*state.zoom)/2;
-  applyTransform();
-}
-
-applyTransform();
-
-// ═══════════════════════════════════════════════════════
-// CONTEXT MENU
-// ═══════════════════════════════════════════════════════
-function showCtxMenu(x,y) {
-  const m=$('ctx-menu');
-  m.style.display='block'; m.style.left=x+'px'; m.style.top=y+'px';
-  const r=m.getBoundingClientRect();
-  if(r.right>window.innerWidth) m.style.left=(x-r.width)+'px';
-  if(r.bottom>window.innerHeight) m.style.top=(y-r.height)+'px';
-}
-document.addEventListener('click',()=>$('ctx-menu').style.display='none');
-document.addEventListener('contextmenu',e=>{
-  if(!e.target.closest('.arch-node')) $('ctx-menu').style.display='none';
-});
-$('ctx-properties').addEventListener('click',()=>{ renderPropsPanel(); });
-$('ctx-connect').addEventListener('click',()=>{ setTool('connect'); if(state.selectedId) handleConnectionClick(state.selectedId); });
-$('ctx-duplicate').addEventListener('click',()=>{
-  const node=state.nodes.find(n=>n.id===state.selectedId);
-  if(!node) return;
-  const def=findCompDef(node.type);
-  const n=addNode(def,node.x+80,node.y+40);
-  n.risk=node.risk; n.notes=node.notes; n.zone=node.zone;
-  selectNode(n.id); renderPropsPanel();
-  showToast('Component duplicated');
-});
-$('ctx-delete').addEventListener('click',()=>{
-  if(state.selectedId) deleteNode(state.selectedId);
-});
-
-// ═══════════════════════════════════════════════════════
-// KEYBOARD
-// ═══════════════════════════════════════════════════════
-document.addEventListener('keydown', e=>{
-  if(e.target.matches('input,textarea,select')) return;
-  if(e.key==='Delete'||e.key==='Backspace') {
-    if(state.selectedId&&!state.selectedId.startsWith('conn-')) deleteNode(state.selectedId);
-  }
-  if(e.key==='v'||e.key==='V') setTool('select');
-  if(e.key==='c'||e.key==='C') setTool('connect');
-  if(e.key==='z'||e.key==='Z') showZoneModal();
-  if(e.key==='f'||e.key==='F') fitToScreen();
-  if(e.key==='Escape') { setTool('select'); $('modal-overlay').classList.remove('open'); }
-});
-
-// ═══════════════════════════════════════════════════════
-// STATUS & MINIMAP
-// ═══════════════════════════════════════════════════════
-function updateStatus() {
-  $('status-nodes').textContent = state.nodes.length+' component'+(state.nodes.length!==1?'s':'');
-  $('status-conns').textContent = state.connections.length+' connection'+(state.connections.length!==1?'s':'');
-  const totalThreats = state.nodes.reduce((a,n)=>a+n.threats.length,0);
-  $('status-threats').textContent = totalThreats+' threat'+(totalThreats!==1?'s':'');
-}
-
-function updateMinimap() {
-  const mm=$('minimap'); mm.innerHTML='';
-  if(!state.nodes.length) return;
-  const xs=state.nodes.map(n=>n.x), ys=state.nodes.map(n=>n.y);
-  const minX=Math.min(...xs), minY=Math.min(...ys);
-  const maxX=Math.max(...xs)+64, maxY=Math.max(...ys)+64;
-  const scaleX=140/(maxX-minX+1), scaleY=90/(maxY-minY+1);
-  const scale=Math.min(scaleX,scaleY,1);
-  state.nodes.forEach(n=>{
-    const dot=document.createElement('div');
-    dot.className='minimap-node';
-    dot.style.left=((n.x-minX)*scale)+'px';
-    dot.style.top=((n.y-minY)*scale)+'px';
-    const def=findCompDef(n.type);
-    if(def) dot.style.background=def.color;
-    mm.appendChild(dot);
-  });
-}
-
-// ═══════════════════════════════════════════════════════
-// TABS
-// ═══════════════════════════════════════════════════════
-document.querySelectorAll('.tab-btn').forEach(btn=>{
-  btn.addEventListener('click',()=>{
-    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
-    document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
-    btn.classList.add('active');
-    $('tab-'+btn.dataset.tab).classList.add('active');
-    if(btn.dataset.tab==='threats') updateThreatModel();
-    if(btn.dataset.tab==='report') updateReport();
-  });
-});
-
-// ═══════════════════════════════════════════════════════
-// THREAT MODEL
-// ═══════════════════════════════════════════════════════
-function updateThreatModel() {
-  const allThreats = state.nodes.flatMap(n=>n.threats.map(t=>({t,node:n.name,risk:n.risk})));
-
-  const high=allThreats.filter(t=>['critical','high'].includes(t.risk));
-  const med=allThreats.filter(t=>t.risk==='medium');
-  const low=allThreats.filter(t=>t.risk==='low');
-
-  $('threat-summary-cards').innerHTML=`
-    <div class="threat-card">
-      <div class="threat-card-header">
-        <div class="threat-card-icon">🔴</div>
-        <div class="threat-card-title">High/Critical</div>
-        <div class="threat-card-count high">${high.length}</div>
-      </div>
-      <div class="threat-card-list">${high.slice(0,5).map(t=>`<div class="threat-card-list-item">⚠ ${t.t} (${t.node})</div>`).join('')||'<div class="threat-card-list-item" style="color:var(--text-3)">None identified</div>'}</div>
-    </div>
-    <div class="threat-card">
-      <div class="threat-card-header">
-        <div class="threat-card-icon">🟡</div>
-        <div class="threat-card-title">Medium</div>
-        <div class="threat-card-count medium">${med.length}</div>
-      </div>
-      <div class="threat-card-list">${med.slice(0,5).map(t=>`<div class="threat-card-list-item">⚡ ${t.t} (${t.node})</div>`).join('')||'<div class="threat-card-list-item" style="color:var(--text-3)">None identified</div>'}</div>
-    </div>
-    <div class="threat-card">
-      <div class="threat-card-header">
-        <div class="threat-card-icon">🟢</div>
-        <div class="threat-card-title">Low</div>
-        <div class="threat-card-count low">${low.length}</div>
-      </div>
-      <div class="threat-card-list">${low.slice(0,5).map(t=>`<div class="threat-card-list-item">ℹ ${t.t} (${t.node})</div>`).join('')||'<div class="threat-card-list-item" style="color:var(--text-3)">None identified</div>'}</div>
-    </div>`;
-
-  const strideMap = {
-    S: ['Spoofing','SAML','SSO','Session','Auth','Identity'],
-    T: ['Tamper','SQLi','Injection','Modify','Integrity'],
-    R: ['Repud','Log','Audit','Non-repud'],
-    I: ['Disclosure','Leak','Exposure','Dump','Data','LFI','SSRF'],
-    D: ['DoS','DDoS','Flood','Denial','Amplif'],
-    E: ['Escalat','Privilege','Priv','Escape','Bypass'],
-  };
-  Object.entries(strideMap).forEach(([key,keywords])=>{
-    const matches=allThreats.filter(t=>keywords.some(k=>t.t.toLowerCase().includes(k.toLowerCase())));
-    const el=$('stride-'+key.toLowerCase());
-    if(!el) return;
-    el.innerHTML=matches.length
-      ? matches.map(m=>`<div class="stride-item" style="border-color:${['S','T'].includes(key)?'var(--red)':['I','D'].includes(key)?'var(--yellow)':'var(--accent-3)'}">${m.t} — ${m.node}</div>`).join('')
-      : '<div style="font-size:10px;color:var(--text-3);padding:4px 0">No ${key} threats identified in current architecture</div>';
-  });
-}
-
-// ═══════════════════════════════════════════════════════
-// RISK REPORT
-// ═══════════════════════════════════════════════════════
-function updateReport() {
-  $('report-meta').textContent=`Generated ${new Date().toLocaleDateString()} · ${state.nodes.length} components · ${state.connections.length} connections`;
-
-  // Risk matrix
-  const rm=$('risk-matrix-container');
-  const rows=[
-    ['Critical',['c3','c3','c4','c4'],],
-    ['High',    ['c2','c3','c3','c4'],],
-    ['Medium',  ['c1','c2','c3','c3'],],
-    ['Low',     ['c1','c1','c2','c2'],],
-  ];
-  const cols=['Rare','Unlikely','Possible','Likely'];
-  rm.innerHTML=`<div style="display:flex;gap:3px;margin-bottom:3px;padding-left:80px">${cols.map(c=>`<div style="width:44px;font-size:9px;color:var(--text-3);text-align:center">${c}</div>`).join('')}</div>`;
-  rows.forEach(([label,cells])=>{
-    const row=document.createElement('div');
-    row.className='risk-matrix-row';
-    row.innerHTML=`<div class="rm-label">${label}</div>${cells.map(c=>`<div class="rm-cell ${c}">${c==='c4'?'CRIT':c==='c3'?'HIGH':c==='c2'?'MED':'LOW'}</div>`).join('')}`;
-    rm.appendChild(row);
-  });
-
-  // Component inventory
-  const tbody=$('comp-inventory-body');
-  tbody.innerHTML='';
-  if(!state.nodes.length) {
-    tbody.innerHTML='<tr><td colspan="6" style="text-align:center;color:var(--text-3);padding:20px">No components in architecture</td></tr>';
+  const bin = '<button type="button" class="btn wide" id="p-delete">Delete</button>';
+  if (id.startsWith('conn-')) {
+    const c = state.connections.find((x) => 'conn-' + x.id === id); if (!c) return;
+    box.innerHTML = '<div><h2>Connection</h2><p>From ' + esc(find(c.from).name) + ' to ' + esc(find(c.to).name) + '</p></div>' +
+      '<div><label for="p-protocol">Protocol</label><input class="field" id="p-protocol" value="' + esc(c.protocol) + '"></div>' +
+      '<div><label for="p-enc">Encryption</label><select class="field" id="p-enc">' + options(YES('Encrypted', 'Not encrypted'), c.encrypted ? '1' : '0') + '</select></div>' +
+      '<div><label for="p-trust">Trust</label><select class="field" id="p-trust">' + options(YES('Trusted', 'Not trusted'), c.trusted ? '1' : '0') + '</select></div>' + bin;
+    $('p-protocol').oninput = (e) => { c.protocol = e.target.value; drawConnections(); };
+    $('p-enc').onchange = (e) => { c.encrypted = e.target.value === '1'; drawConnections(); };
+    $('p-trust').onchange = (e) => { c.trusted = e.target.value === '1'; drawConnections(); };
+  } else if (id.startsWith('zone-')) {
+    const z = state.zones.find((x) => 'zone-' + x.id === id); if (!z) return;
+    box.innerHTML = '<div><h2>' + zoneName(z.type) + '</h2><p>Drag its corner to resize it. What stands inside belongs to it.</p></div>' +
+      '<div><label for="p-type">Kind of zone</label><select class="field" id="p-type">' + options(ZONES.map((k) => [k.id, k.name]), z.type) + '</select></div>' + bin;
+    $('p-type').onchange = (e) => { z.type = e.target.value; drawZone(z); state.nodes.forEach((n) => { if (zoneAt(n) === z) n.zone = z.type; }); drawProps(); drawMap(); };
   } else {
-    state.nodes.forEach(n=>{
-      const riskCls=n.risk==='critical'?'critical':n.risk==='high'?'high':n.risk==='medium'?'medium':'low';
-      const zone=ZONES_DEF.find(z=>z.id===n.zone);
-      tbody.innerHTML+=`<tr>
-        <td>${findCompDef(n.type)?.icon||''} ${n.name}</td>
-        <td>${n.type}</td>
-        <td>${zone?zone.label:'—'}</td>
-        <td><span class="risk-chip ${riskCls}">${n.risk||'medium'}</span></td>
-        <td>${n.controls.join(', ')||'—'}</td>
-        <td>${n.threats.length}</td>
-      </tr>`;
-    });
+    const n = find(id); if (!n) return;
+    box.innerHTML = '<div><h2>' + esc(n.name) + '</h2><p>' + part(n.type).desc + '</p></div>' +
+      '<div><label for="p-name">Name</label><input class="field" id="p-name" value="' + esc(n.name) + '"></div>' +
+      '<div><label for="p-zone">Zone</label><select class="field" id="p-zone">' + options([['', 'None']].concat(ZONES.map((z) => [z.id, z.name])), n.zone || '') + '</select></div>' +
+      '<div><label for="p-risk">Risk</label><select class="field" id="p-risk">' + options(RISKS.map((r) => [r, cap(r)]), n.risk) + '</select></div>' +
+      '<div><h3>Threats it usually faces</h3><ul class="plain">' + n.threats.map((t) => '<li>' + esc(t) + '<small>' + STRIDE.filter((s) => letters(t).includes(s[0])).map((s) => s[1]).join(', ').replace(/^(?:[^,]+, ){5}.*/, 'Any of the six') + '</small></li>').join('') + '</ul></div>' +
+      '<div><h3>Controls that answer them</h3><ul class="plain">' + n.controls.map((t) => '<li>' + esc(t) + '</li>').join('') + '</ul></div>' +
+      '<div><label for="p-notes">Notes</label><textarea class="field" id="p-notes">' + esc(n.notes) + '</textarea></div>' + bin;
+    $('p-name').oninput = (e) => { n.name = e.target.value; $('node-' + n.id).querySelector('.label').textContent = n.name; };
+    $('p-zone').onchange = (e) => { n.zone = e.target.value || null; };
+    $('p-risk').onchange = (e) => { n.risk = e.target.value; drawNode(n); };
+    $('p-notes').oninput = (e) => { n.notes = e.target.value; };
   }
-
-  // Controls
-  const ctbody=$('controls-body');
-  ctbody.innerHTML='';
-  SECURITY_CONTROLS.forEach(ctrl=>{
-    const applied=state.nodes.some(n=>n.controls.some(c=>c.toLowerCase().includes(ctrl.name.split(' ')[0].toLowerCase())));
-    ctbody.innerHTML+=`<tr>
-      <td>${ctrl.name}</td>
-      <td style="color:var(--text-3)">${ctrl.framework}</td>
-      <td><span class="risk-chip ${applied?'low':'high'}">${applied?'Applied':'Missing'}</span></td>
-      <td>${ctrl.status==='required'?'<span style="color:var(--red);font-size:10px">REQUIRED</span>':'<span style="color:var(--accent-3);font-size:10px">RECOMMENDED</span>'}</td>
-    </tr>`;
-  });
-
-  // Vulns
-  const vtbody=$('vuln-body');
-  vtbody.innerHTML='';
-  const vulns=[];
-  state.nodes.forEach(n=>{
-    const def=findCompDef(n.type);
-    if(!def) return;
-    const vmap={
-      webserver:[{v:'Server-Side Request Forgery (SSRF)',cvss:'7.5',sev:'high',m:'Whitelist allowed destinations, disable redirects'},
-                 {v:'Path Traversal / LFI',cvss:'6.5',sev:'medium',m:'Input sanitization, chroot jail'}],
-      database:[{v:'SQL Injection via ORM bypass',cvss:'9.8',sev:'critical',m:'Parameterized queries, WAF rules'},
-                {v:'Unencrypted data at rest',cvss:'7.5',sev:'high',m:'Enable AES-256 encryption'}],
-      apigateway:[{v:'Broken Object Level Auth',cvss:'8.1',sev:'high',m:'Implement RBAC, validate resource ownership'}],
-      container:[{v:'Container Escape via Privilege',cvss:'8.8',sev:'high',m:'Run as non-root, Seccomp profiles'}],
-      idp:[{v:'OAuth2 Token Leakage',cvss:'7.7',sev:'high',m:'Short-lived tokens, PKCE flow'}],
-      internet:[{v:'Uncontrolled External Input',cvss:'9.0',sev:'critical',m:'Input validation, perimeter controls'}],
-    };
-    const nodeVulns=vmap[n.type]||[];
-    nodeVulns.forEach(vd=>vulns.push({...vd,node:n.name}));
-  });
-  if(!vulns.length) {
-    vtbody.innerHTML='<tr><td colspan="5" style="text-align:center;color:var(--text-3);padding:20px">Add components to see vulnerability analysis</td></tr>';
-  } else {
-    vulns.forEach(v=>{
-      vtbody.innerHTML+=`<tr>
-        <td>${v.v}</td>
-        <td>${v.node}</td>
-        <td style="font-weight:700;color:${parseFloat(v.cvss)>=9?'var(--red)':parseFloat(v.cvss)>=7?'var(--yellow)':'var(--accent-3)'}">${v.cvss}</td>
-        <td><span class="risk-chip ${v.sev}">${v.sev}</span></td>
-        <td style="font-size:10px;color:var(--text-3)">${v.m}</td>
-      </tr>`;
-    });
-  }
+  $('p-delete').onclick = remove;
 }
 
-// ═══════════════════════════════════════════════════════
-// SAVE / LOAD / EXPORT
-// ═══════════════════════════════════════════════════════
-$('btn-save').addEventListener('click',()=>{
-  const data=JSON.stringify({...state, _version:'1.0', _tool:'SecureArch', _author:'Ali AlEnezi', _date:new Date().toISOString()},null,2);
-  const blob=new Blob([data],{type:'application/json'});
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);
-  a.download='architecture.secarch.json';
-  a.click();
-  showToast('Architecture saved!');
+/* ---------- tools, zoom and keys ---------- */
+function setTool(t) {
+  view.tool = t; const from = view.from;
+  if (t !== 'connect') view.from = null;
+  if (from && !view.from && find(from)) drawNode(find(from));
+  ['select', 'connect'].forEach((k) => $('tool-' + k).setAttribute('aria-pressed', String(k === t)));
+  canvas.style.cursor = t === 'connect' ? 'crosshair' : ''; status();
+}
+$('tool-select').onclick = () => setTool('select');
+$('tool-connect').onclick = () => setTool('connect');
+$('tool-zone').onclick = () => $('zone-sheet').showModal();
+$('tool-delete').onclick = () => (view.selected ? remove() : toast('Nothing is selected'));
+$('tool-fit').onclick = fit;
+function apply() { world.style.transform = 'translate(' + view.x + 'px,' + view.y + 'px) scale(' + view.zoom + ')'; $('zoom-label').textContent = Math.round(view.zoom * 100) + '%'; drawMap(); }
+function zoomAt(f, cx, cy) {
+  const z = Math.min(3, Math.max(.2, view.zoom * f));
+  view.x = cx - (cx - view.x) * (z / view.zoom); view.y = cy - (cy - view.y) * (z / view.zoom); view.zoom = z; apply();
+}
+canvas.addEventListener('wheel', (e) => { e.preventDefault(); const r = canvas.getBoundingClientRect(); zoomAt(e.deltaY > 0 ? .9 : 1.1, e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+$('zoom-in').onclick = () => zoomAt(1.2, canvas.clientWidth / 2, canvas.clientHeight / 2);
+$('zoom-out').onclick = () => zoomAt(1 / 1.2, canvas.clientWidth / 2, canvas.clientHeight / 2);
+// the empty canvas moves with the pointer, and so does the whole of it with Alt or another button
+canvas.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('.toolbar, .zoom, .legend')) return;
+  if (view.tool === 'connect' && e.button === 0 && !e.altKey) return;
+  const x = view.x, y = view.y, z = view.zoom; let moved = false; if (e.button) e.preventDefault();
+  drag(e, (dx, dy) => { moved = moved || Math.abs(dx) + Math.abs(dy) > 3; view.x = x + dx * z; view.y = y + dy * z; apply(); }, () => { if (!moved && e.button === 0) select(null); });
+});
+canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+function bounds() {
+  const b = state.nodes.map((n) => [n.x - 34, n.y - 12, n.x + 98, n.y + 104]).concat(state.zones.map((z) => [z.x, z.y, z.x + z.w, z.y + z.h]));
+  return b.length ? [Math.min(...b.map((r) => r[0])), Math.min(...b.map((r) => r[1])), Math.max(...b.map((r) => r[2])), Math.max(...b.map((r) => r[3]))] : null;
+}
+function fit() {
+  const b = bounds(); if (!b) return;
+  const top = 72, foot = canvas.clientWidth < 700 ? 112 : 60, side = canvas.clientWidth < 700 ? 12 : 24, w = canvas.clientWidth - 2 * side, h = canvas.clientHeight - top - foot;
+  view.zoom = Math.min(w / (b[2] - b[0]), h / (b[3] - b[1]), 1.4);
+  view.x = side + (w - (b[2] - b[0]) * view.zoom) / 2 - b[0] * view.zoom; view.y = top + (h - (b[3] - b[1]) * view.zoom) / 2 - b[1] * view.zoom; apply();
+}
+document.addEventListener('keydown', (e) => {
+  if (e.target.matches('input, textarea, select') || document.querySelector('dialog[open]') || $('tab-designer').hidden || e.ctrlKey || e.metaKey) return;
+  const n = view.selected && find(view.selected) || (e.target.classList.contains('node') ? find(e.target.id.slice(5)) : null);
+  const step = { ArrowLeft: [-8, 0], ArrowRight: [8, 0], ArrowUp: [0, -8], ArrowDown: [0, 8] }[e.key], k = e.key.toLowerCase();
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('node')) { e.preventDefault(); const id = e.target.id.slice(5); if (view.tool === 'connect') connectClick(id); else select(id); }
+  else if (step && n) { e.preventDefault(); const before = zoneAt(n); n.x += step[0]; n.y += step[1]; const d = $('node-' + n.id); d.style.left = n.x + 'px'; d.style.top = n.y + 'px'; settle(n, before); drawConnections(); drawMap(); }
+  else if (e.key === 'Delete' || e.key === 'Backspace') remove();
+  else if (e.key === 'Escape') { setTool('select'); $('ctx-menu').hidden = true; }
+  else if (k === 'v') setTool('select');
+  else if (k === 'c') setTool('connect');
+  else if (k === 'z') $('zone-sheet').showModal();
+  else if (k === 'f') fit();
 });
 
-$('btn-load').addEventListener('click',()=>{
-  const input=document.createElement('input');
-  input.type='file'; input.accept='.json,.secarch';
-  input.onchange=e=>{
-    const file=e.target.files[0]; if(!file) return;
-    const reader=new FileReader();
-    reader.onload=ev=>{
-      try {
-        const data=JSON.parse(ev.target.result);
-        $('canvas-inner').querySelectorAll('.arch-node,.zone').forEach(e=>e.remove());
-        $('connections-svg').querySelectorAll('.conn-line,.conn-label').forEach(e=>e.remove());
-        Object.assign(state,{nodes:data.nodes||[],connections:data.connections||[],zones:data.zones||[],
-          selectedId:null,nextId:data.nextId||100});
-        state.nodes.forEach(n=>renderNode(n));
-        state.zones.forEach(z=>renderZone(z));
-        renderConnections();
-        updateStatus(); updateMinimap();
-        showToast('Architecture loaded!');
-      } catch(err) { alert('Invalid file format'); }
-    };
-    reader.readAsText(file);
-  };
-  input.click();
-});
+/* ---------- the menu of a component ---------- */
+function openMenu(x, y) {
+  const m = $('ctx-menu'); m.hidden = false; const r = m.getBoundingClientRect();
+  m.style.left = Math.min(x, innerWidth - r.width - 8) + 'px'; m.style.top = Math.min(y, innerHeight - r.height - 8) + 'px';
+}
+document.addEventListener('pointerdown', (e) => { if (!e.target.closest('#ctx-menu')) $('ctx-menu').hidden = true; });
+$('ctx-connect').onclick = () => { $('ctx-menu').hidden = true; setTool('connect'); connectClick(view.selected); };
+$('ctx-duplicate').onclick = () => {
+  $('ctx-menu').hidden = true; const n = find(view.selected); if (!n) return;
+  const c = addNode(part(n.type), n.x + 90, n.y + 30); Object.assign(c, { name: n.name, risk: n.risk, notes: n.notes, zone: c.zone || n.zone }); drawNode(c); select(c.id);
+};
+$('ctx-delete').onclick = () => { $('ctx-menu').hidden = true; remove(); };
 
-$('btn-export').addEventListener('click',()=>{
-  updateReport();
-  const html=`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>SecureArch Report</title>
-<style>
-body{font-family:monospace;background:#080b0f;color:#e4eaf1;padding:40px;max-width:900px;margin:auto}
-h1{font-size:28px;margin-bottom:4px} .sub{color:#3d5268;font-size:12px;margin-bottom:32px}
-h2{font-size:16px;margin:28px 0 12px;padding-bottom:8px;border-bottom:1px solid #1e2d3d}
-table{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:20px}
-th{background:#141b24;padding:8px 12px;text-align:left;color:#3d5268;font-size:10px;letter-spacing:1px}
-td{padding:8px 12px;border-bottom:1px solid #1e2d3d;color:#7a9ab8}
-.chip{display:inline-block;padding:2px 8px;border-radius:2px;font-size:9px;font-weight:700}
-.critical{background:rgba(255,71,87,0.15);color:#ff4757} .high{background:rgba(255,165,2,0.15);color:#ffa502}
-.medium{background:rgba(108,142,191,0.15);color:#6c8ebf} .low{background:rgba(46,213,115,0.1);color:#2ed573}
-footer{margin-top:40px;font-size:10px;color:#1e2d3d;border-top:1px solid #1e2d3d;padding-top:16px}
-</style></head><body>
-<h1>🔐 Security Architecture Report</h1>
-<div class="sub">Generated by SecureArch · ${new Date().toLocaleDateString()} · Author: Ali AlEnezi · github.com/SiteQ8</div>
-<h2>Component Inventory</h2>
-${document.getElementById('comp-inventory-table').outerHTML}
-<h2>Security Controls</h2>
-${document.getElementById('controls-table').outerHTML}
-<h2>Vulnerability Analysis</h2>
-${document.getElementById('vuln-table').outerHTML}
-<footer>SecureArch v1.0.0 · Open Source Security Architecture Tool · github.com/SiteQ8/SecureArch</footer>
-</body></html>`;
-  const blob=new Blob([html],{type:'text/html'});
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);
-  a.download='SecureArch-Report.html';
-  a.click();
-  showToast('Report exported!');
-});
+/* ---------- status and map ---------- */
+function status() {
+  $('status-nodes').textContent = many(state.nodes.length, 'component');
+  $('status-conns').textContent = many(state.connections.length, 'connection');
+  $('status-threats').textContent = many(state.nodes.reduce((s, n) => s + n.threats.length, 0), 'threat');
+  $('status-tool').textContent = view.tool !== 'connect' ? '' : view.from ? 'Now press the component it connects to' : 'Press the component to connect from';
+}
+// the map shows when part of the drawing is outside the canvas
+function drawMap() {
+  const b = bounds(), z = view.zoom, out = b && (b[0] * z + view.x < -1 || b[1] * z + view.y < -1 || b[2] * z + view.x > canvas.clientWidth + 1 || b[3] * z + view.y > canvas.clientHeight + 1);
+  $('minimap').hidden = !out; if (!out) return;
+  const k = Math.min(134 / (b[2] - b[0]), 88 / (b[3] - b[1])), dx = (150 - (b[2] - b[0]) * k) / 2, dy = (104 - (b[3] - b[1]) * k) / 2;
+  const at = (cls, x, y, w, h) => '<i class="' + cls + '" style="left:' + (dx + (x - b[0]) * k) + 'px;top:' + (dy + (y - b[1]) * k) + 'px;width:' + w * k + 'px;height:' + h * k + 'px"></i>';
+  $('minimap').innerHTML = state.zones.map((z) => at('zone ' + z.type, z.x, z.y, z.w, z.h)).join('') + state.nodes.map((n) => at('', n.x, n.y, 64, 64)).join('');
+}
+function refresh() { drawConnections(); status(); drawMap(); }
 
-// ═══════════════════════════════════════════════════════
-// SAMPLE ARCHITECTURE (starter template)
-// ═══════════════════════════════════════════════════════
-function loadSample() {
-  const defs = {
-    internet: findCompDef('internet'),
-    waf: findCompDef('waf'),
-    loadbalancer: findCompDef('loadbalancer'),
-    webserver: findCompDef('webserver'),
-    appserver: findCompDef('appserver'),
-    database: findCompDef('database'),
-    idp: findCompDef('idp'),
-    siem: findCompDef('siem'),
-    firewall: findCompDef('firewall'),
-    secrets: findCompDef('secrets'),
-  };
-
-  addZone('external'); state.zones[0].x=30; state.zones[0].y=30; state.zones[0].w=180; state.zones[0].h=100; renderZone(state.zones[0]);
-  addZone('dmz'); state.zones[1].x=260; state.zones[1].y=20; state.zones[1].w=380; state.zones[1].h=130; renderZone(state.zones[1]);
-  addZone('internal'); state.zones[2].x=30; state.zones[2].y=200; state.zones[2].w=620; state.zones[2].h=280; renderZone(state.zones[2]);
-
-  const n1=addNode(defs.internet,60,50); n1.zone='external';
-  const n2=addNode(defs.firewall,290,40); n2.zone='dmz';
-  const n3=addNode(defs.waf,390,40); n3.zone='dmz';
-  const n4=addNode(defs.loadbalancer,510,40); n4.zone='dmz';
-  const n5=addNode(defs.webserver,80,240); n5.zone='internal';
-  const n6=addNode(defs.appserver,220,240); n6.zone='internal';
-  const n7=addNode(defs.database,370,280); n7.zone='internal';
-  const n8=addNode(defs.idp,500,220); n8.zone='internal';
-  const n9=addNode(defs.siem,150,360); n9.zone='internal';
-  const n10=addNode(defs.secrets,480,360); n10.zone='internal';
-
-  [[n1.id,n2.id,'HTTP'],[n2.id,n3.id,'HTTP'],[n3.id,n4.id,'HTTPS'],
-   [n4.id,n5.id,'HTTPS'],[n5.id,n6.id,'RPC'],[n6.id,n7.id,'SQL/TLS'],
-   [n6.id,n8.id,'OIDC'],[n6.id,n10.id,'HTTPS'],[n5.id,n9.id,'Syslog'],
-   [n6.id,n9.id,'Syslog']].forEach(([f,t,p])=>{
-    state.connections.push({id:'e'+(state.nextId++),from:f,to:t,protocol:p,encrypted:p!=='HTTP',trusted:true});
-  });
-  state.connections[0].trusted=false; // internet->firewall untrusted
-
-  renderConnections(); updateStatus(); updateMinimap();
-  setTimeout(()=>fitToScreen(),100);
-  showToast('Sample architecture loaded! ✓');
+/* ---------- the threat model ---------- */
+const figures = (list) => list.map(([n, text, r]) => '<div' + (r ? ' class="' + r + '"' : '') + '><dt>' + text + '</dt><dd>' + n + '</dd></div>').join('');
+function drawThreats() {
+  const all = state.nodes.flatMap((n) => n.threats.map((t) => ({ t, n })));
+  $('threat-figures').innerHTML = figures([[all.length, 'threats in all']].concat(RISKS.map((r) => [all.filter((x) => x.n.risk === r).length, 'at ' + r + ' risk', r])));
+  $('stride-body').innerHTML = STRIDE.map(([k, name, text]) => {
+    const list = all.filter((x) => letters(x.t).includes(k));
+    return '<tr><th scope="row">' + name + '<span>' + text + '</span></th><td>' + (list.length ? '<ul>' + list.map((x) => '<li>' + esc(x.t) + ' <small>' + esc(x.n.name) + '</small></li>').join('') + '</ul>' : '<span class="dim">None of the components brings one.</span>') + '</td></tr>';
+  }).join('');
 }
 
-// Auto-load sample on start
-loadSample();
+/* ---------- the report, on the page and in the file ---------- */
+const table = (head, rows, none) => rows.length ? '<div class="wide"><table><thead><tr>' + head.map((h) => '<th scope="col">' + h + '</th>').join('') + '</tr></thead><tbody>' + rows.map((r) => '<tr>' + r.join('') + '</tr>').join('') + '</tbody></table></div>' : '<p class="lead">' + none + '</p>';
+const td = (v, cls) => '<td' + (cls ? ' class="' + cls + '"' : '') + '>' + v + '</td>';
+function reportTables() {
+  const nodes = [...state.nodes].sort((a, b) => RISKS.indexOf(a.risk) - RISKS.indexOf(b.risk));
+  const names = (types) => state.nodes.filter((n) => types.includes(n.type)).map((n) => esc(n.name)).join(', ') || 'Nothing in this design';
+  const weak = nodes.flatMap((n) => (WEAKNESSES[n.type] || []).map((w) => ({ n, w }))).sort((a, b) => RISKS.indexOf(a.w[1]) - RISKS.indexOf(b.w[1]));
+  return '<h3>Components</h3>' + table(['Component', 'Type', 'Zone', 'Risk', 'Threats', 'Controls that answer them'], nodes.map((n) => ['<th scope="row">' + esc(n.name) + '</th>', td(part(n.type).name), td(n.zone ? zoneName(n.zone) : 'None'), td(cap(n.risk), 'r ' + n.risk), td(n.threats.length), td(n.controls.map(esc).join(', '))]), 'There is nothing on the canvas yet.') +
+    '<h3>Connections</h3>' + table(['From', 'To', 'Protocol', 'Encrypted', 'Trusted'], state.connections.filter((c) => find(c.from) && find(c.to)).map((c) => ['<th scope="row">' + esc(find(c.from).name) + '</th>', td(esc(find(c.to).name)), td(esc(c.protocol)), c.encrypted ? td('Yes') : td('No', 'no'), c.trusted ? td('Yes') : td('No', 'no')]), 'Nothing is connected yet.') +
+    '<h3>Controls to look for</h3><p class="lead">What the drawing shows about ten common controls. A drawing cannot show all of them.</p>' + table(['Control', 'Reference', 'Applies to', 'In the drawing'], CONTROLS.map((c) => { const s = c.seen(); return ['<th scope="row">' + c.name + '</th>', td(c.ref, 'keep'), td(c.all || names(c.to)), s === null ? td('Cannot be seen here', 'dim keep') : s ? td('Yes') : td('No', 'no')]; }), '') +
+    '<h3>Typical weaknesses of these parts</h3><p class="lead">Known weaknesses of these types of component, to check for. They were not found by a scan.</p>' + table(['Weakness', 'Component', 'Severity', 'What prevents it'], weak.map(({ n, w }) => ['<th scope="row">' + w[0] + '</th>', td(esc(n.name)), td(cap(w[1]), 'r ' + w[1]), td(w[2])]), 'None is listed for the components in this design.');
+}
+const today = () => new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+function drawReport() {
+  $('report-meta').textContent = 'The design on ' + today() + ', with ' + many(state.nodes.length, 'component') + ' and ' + many(state.connections.length, 'connection') + '. The risk of each component is the one its type starts with, unless you changed it.';
+  const open = state.connections.filter((c) => !c.encrypted).length, bad = state.connections.filter((c) => !c.trusted).length;
+  $('report-figures').innerHTML = figures(RISKS.map((r) => [state.nodes.filter((n) => n.risk === r).length, r + ' risk', r]).concat([[open, 'not encrypted'], [bad, 'not trusted']]));
+  $('report-tables').innerHTML = reportTables();
+}
+document.querySelectorAll('[data-tab]').forEach((b) => { b.onclick = () => {
+  document.querySelectorAll('[data-tab]').forEach((o) => { o.setAttribute('aria-selected', String(o === b)); $('tab-' + o.dataset.tab).hidden = o !== b; });
+  if (b.dataset.tab === 'threats') drawThreats();
+  if (b.dataset.tab === 'report') drawReport();
+}; });
+
+/* ---------- save, load and export ---------- */
+function give(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
+$('btn-save').onclick = () => { give('architecture.secarch.json', JSON.stringify({ _tool: 'SecureArch', _version: '1.0', _date: new Date().toISOString(), ...state }, null, 2), 'application/json'); toast('Saved to a file'); };
+// a file can come from anywhere, so only what is known is taken from it
+function open(data) {
+  const id = (v) => String(v).replace(/[^\w-]/g, ''), num = (v, d) => (Number.isFinite(+v) ? +v : d), list = (v) => (Array.isArray(v) ? v : []), words = (v) => list(v).map(String).slice(0, 20);
+  const nodes = list(data.nodes).filter((n) => n && part(n.type)).map((n) => ({ id: id(n.id), type: n.type, name: String(n.name || part(n.type).name), x: num(n.x, 0), y: num(n.y, 0), zone: ZONES.some((z) => z.id === n.zone) ? n.zone : null, risk: RISKS.includes(n.risk) ? n.risk : 'medium', notes: String(n.notes || ''), controls: words(n.controls), threats: words(n.threats) }));
+  const known = new Set(nodes.map((n) => n.id));
+  const connections = list(data.connections).map((c) => ({ id: id(c.id), from: id(c.from), to: id(c.to), protocol: String(c.protocol || ''), encrypted: !!c.encrypted, trusted: c.trusted !== false })).filter((c) => known.has(c.from) && known.has(c.to));
+  const zones = list(data.zones).filter((z) => z && ZONES.some((k) => k.id === z.type)).map((z) => ({ id: id(z.id), type: z.type, x: num(z.x, 0), y: num(z.y, 0), w: Math.max(140, num(z.w, 300)), h: Math.max(110, num(z.h, 200)) }));
+  world.querySelectorAll('.node, .zone').forEach((e) => e.remove());
+  const top = Math.max(0, ...nodes.concat(connections, zones).map((x) => +x.id.replace(/\D/g, '') || 0));
+  Object.assign(state, { nodes, connections, zones, nextId: Math.max(num(data.nextId, 1), top + 1), projectName: String(data.projectName || state.projectName) });
+  view.selected = null; view.from = null; zones.forEach(drawZone); nodes.forEach(drawNode); setTool('select'); refresh(); drawProps(); fit();
+}
+$('btn-load').onclick = () => {
+  const i = document.createElement('input'); i.type = 'file'; i.accept = '.json';
+  i.onchange = () => { const f = i.files[0]; if (!f) return; f.text().then((t) => { const d = JSON.parse(t); if (!d || !Array.isArray(d.nodes)) throw new Error('no components'); open(d); $('t-designer').click(); toast('Opened ' + f.name); }).catch(() => toast('This file is not a SecureArch design')); };
+  i.click();
+};
+$('btn-export').onclick = () => {
+  give('secure-architecture-report.html', '<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Security architecture report</title>\n<style>\n:root{--critical:#a3231a;--high:#9a4b00;--medium:#6f5a00;--low:#1f6b45}\nbody{margin:0;padding:40px 24px 64px;background:#fdfcf8;color:#1d1d38;font:16px/1.6 system-ui,"Segoe UI",Roboto,Arial,sans-serif}main{max-width:1080px;margin:0 auto}\nh1{margin:0;font-size:30px;line-height:1.3}h3{margin:44px 0 0;font-size:21px}.lead{margin:8px 0 0;color:#55557a}\ntable{width:100%;margin-top:14px;border-collapse:collapse;font-size:15px}th,td{padding:11px 22px 11px 0;border-bottom:1px solid #d9d7e6;text-align:left;vertical-align:top}thead th{color:#55557a;font-weight:400}tr{break-inside:avoid}\n.r{font-weight:700}.critical{color:var(--critical)}.high{color:var(--high)}.medium{color:var(--medium)}.low{color:var(--low)}.no{color:var(--critical);font-weight:700}.dim{color:#55557a}.keep{white-space:nowrap}footer{margin-top:48px;padding-top:16px;border-top:1px solid #d9d7e6;color:#55557a;font-size:14px}\n</style><\/head><body><main>\n<h1>Security architecture report</h1>\n<p class="lead">' + today() + ', ' + many(state.nodes.length, 'component') + ', ' + many(state.connections.length, 'connection') + '</p>\n' + reportTables() + '\n<footer>Made with SecureArch 1.0.0. The threats and weaknesses are those usual for each type of component, and the design was not scanned.</footer>\n</main><\/body><\/html>', 'text/html');
+  toast('Report saved to a file');
+};
+
+/* ---------- the design it opens with ---------- */
+function sample() {
+  addZone('external', { x: 30, y: 40, w: 200, h: 176 });
+  addZone('dmz', { x: 262, y: 40, w: 560, h: 176 });
+  addZone('internal', { x: 30, y: 252, w: 792, h: 420 });
+  const at = (type, x, y) => addNode(part(type), x, y).id;
+  const net = at('internet', 98, 96), fw = at('firewall', 316, 96), waf = at('waf', 510, 96), lb = at('loadbalancer', 700, 96);
+  const db = at('database', 122, 320), app = at('appserver', 420, 320), web = at('webserver', 700, 320), idp = at('idp', 122, 530), sec = at('secrets', 420, 530), siem = at('siem', 700, 530);
+  [[net, fw, 'HTTP'], [fw, waf, 'HTTP'], [waf, lb, 'HTTPS'], [lb, web, 'HTTPS'], [web, app, 'gRPC'], [app, db, 'SQL'], [app, idp, 'OIDC'], [app, sec, 'HTTPS'], [web, siem, 'Syslog'], [app, siem, 'Syslog']].forEach(([from, to, protocol], i) => {
+    state.connections.push({ id: 'e' + state.nextId++, from, to, protocol, encrypted: protocol !== 'HTTP', trusted: i > 0 });
+  });
+}
+drawLibrary(); sample(); setTool('select'); refresh(); drawProps(); fit();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+let wide = canvas.clientWidth;
+addEventListener('resize', () => { if (canvas.clientWidth && canvas.clientWidth !== wide) { wide = canvas.clientWidth; fit(); } });
 </script>
+<!-- guide -->
+<dialog class="sq sq-notice" id="sq-notice" aria-labelledby="sq-nh" aria-describedby="sq-np">
+  <div class="sq-in">
+    <img src="about/mark.svg" width="52" height="52" alt="">
+    <h2 id="sq-nh"><span data-l="ar" lang="ar" dir="rtl">تنويه</span><span data-l="en" lang="en" dir="ltr">Disclaimer</span></h2>
+    <p id="sq-np"><span data-l="ar" lang="ar" dir="rtl">SecureArch عمل مستقل لعلي العنزي، يعمل في متصفحك ولا يرسل رسمك إلى أي جهة ولا يفحص أي نظام، والتهديدات ونقاط الضعف التي يعرضها هي المعتادة لكل نوع من المكونات وليست نتيجة فحص لنظامك، والتصميم الذي يبدأ به مختلق.</span><span data-l="en" lang="en" dir="ltr">SecureArch is independent work by Ali AlEnezi. It runs in your browser, sends your drawing nowhere and scans no system. The threats and weaknesses it lists are the usual ones for each type of component, not findings about yours. The design it opens with is made up.</span></p>
+    <div class="sq-go">
+      <button type="button" class="sq-btn" data-enter autofocus><span data-l="ar" lang="ar" dir="rtl">ابدأ الاستخدام</span><span data-l="en" lang="en" dir="ltr">Continue</span></button>
+      <button type="button" class="sq-text" data-tour><span data-l="ar" lang="ar" dir="rtl">جولة في الأداة</span><span data-l="en" lang="en" dir="ltr">Take the tour</span></button>
+      <button type="button" class="sq-text" data-sq-lang><span data-l="ar" lang="ar" dir="rtl">English</span><span data-l="en" lang="en" dir="ltr">العربية</span></button>
+    </div>
+  </div>
+</dialog>
+<dialog class="sq sq-tour" id="sq-tour" aria-label="جولة في الأداة | A tour of the tool">
+  <div class="sq-ring" aria-hidden="true"></div>
+  <div class="sq-card">
+    <p class="sq-n"></p>
+    <div aria-live="polite">
+      <div class="sq-step" data-at=".library" hidden><h2><span data-l="ar" lang="ar" dir="rtl">المكونات</span><span data-l="en" lang="en" dir="ltr">The components</span></h2><p><span data-l="ar" lang="ar" dir="rtl">اسحب مكونا إلى اللوحة، أو اضغطه فيضاف في وسطها.</span><span data-l="en" lang="en" dir="ltr">Drag a component onto the canvas, or press it to add it in the middle.</span></p></div>
+      <div class="sq-step" data-at="#toolbar" hidden><h2><span data-l="ar" lang="ar" dir="rtl">الأدوات</span><span data-l="en" lang="en" dir="ltr">The tools</span></h2><p><span data-l="ar" lang="ar" dir="rtl">صل بين مكونين، أو أضف منطقة، أو اجعل الرسم كله على الشاشة.</span><span data-l="en" lang="en" dir="ltr">Connect two components, add a zone, or fit the whole drawing on the screen.</span></p></div>
+      <div class="sq-step" data-at="#canvas" hidden><h2><span data-l="ar" lang="ar" dir="rtl">الرسم</span><span data-l="en" lang="en" dir="ltr">The drawing</span></h2><p><span data-l="ar" lang="ar" dir="rtl">لون السطح منطقته، والرقم على المكون عدد تهديداته ولونه درجة خطره، والخط المتقطع اتصال غير مشفر.</span><span data-l="en" lang="en" dir="ltr">The colour of a surface is its zone. The number on a component counts its threats and its colour is the risk. A dashed line is not encrypted.</span></p></div>
+      <div class="sq-step" data-at="#props" hidden><h2><span data-l="ar" lang="ar" dir="rtl">الخصائص</span><span data-l="en" lang="en" dir="ltr">Properties</span></h2><p><span data-l="ar" lang="ar" dir="rtl">اختر أي شيء على اللوحة وعدله هنا: اسمه ومنطقته وخطره، أو تشفير الاتصال.</span><span data-l="en" lang="en" dir="ltr">Select anything on the canvas and change it here: its name, zone and risk, or the encryption of a connection.</span></p></div>
+      <div class="sq-step" data-at=".tabs" hidden><h2><span data-l="ar" lang="ar" dir="rtl">التهديدات والتقرير</span><span data-l="en" lang="en" dir="ltr">Threats and report</span></h2><p><span data-l="ar" lang="ar" dir="rtl">التصميم نفسه مرتبا بحسب STRIDE، ثم تقريرا بمخاطره واتصالاته وضوابطه.</span><span data-l="en" lang="en" dir="ltr">The same design sorted by STRIDE, then as a report of its risks, connections and controls.</span></p></div>
+      <div class="sq-step" data-at="#files" hidden><h2><span data-l="ar" lang="ar" dir="rtl">الحفظ والتصدير</span><span data-l="en" lang="en" dir="ltr">Save and export</span></h2><p><span data-l="ar" lang="ar" dir="rtl">احفظ التصميم في ملف وعد إليه لاحقا، أو صدر التقرير صفحة تطبع.</span><span data-l="en" lang="en" dir="ltr">Save the design to a file and come back to it, or export the report as a page to print.</span></p></div>
+    </div>
+    <div class="sq-go">
+      <button type="button" class="sq-btn" data-next><span class="more"><span data-l="ar" lang="ar" dir="rtl">التالي</span><span data-l="en" lang="en" dir="ltr">Next</span></span><span class="last"><span data-l="ar" lang="ar" dir="rtl">إنهاء</span><span data-l="en" lang="en" dir="ltr">Done</span></span></button>
+      <button type="button" class="sq-text" data-back><span data-l="ar" lang="ar" dir="rtl">السابق</span><span data-l="en" lang="en" dir="ltr">Back</span></button>
+      <button type="button" class="sq-text" data-end><span data-l="ar" lang="ar" dir="rtl">إنهاء الجولة</span><span data-l="en" lang="en" dir="ltr">End the tour</span></button>
+    </div>
+  </div>
+</dialog>
+<script src="about/guide.js" data-key="securearch-notice" defer></script>
+<!-- /guide -->
 </body>
 </html>
