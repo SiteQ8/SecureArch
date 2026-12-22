@@ -84,7 +84,7 @@ Each node also carries its threats, its controls and your notes. Files saved by 
 
 ## The references
 
-The ten controls point to NIST SP 800-52, 800-53, 800-61, 800-63B and 800-92, ISO/IEC 27001:2022 Annex A, CIS Controls v8 and the OWASP Top 10. Three of the ten cannot be seen in a drawing, and the report says so.
+The ten controls point to NIST SP 800-52, 800-53, 800-61, 800-63B and 800-92, ISO/IEC 27001:2022 Annex A and the CIS Controls v8.1. Three of the ten cannot be seen in a drawing, and the report says so.
 
 ## Limits
 
@@ -106,7 +106,7 @@ SecureArch knows types of component, not your system. The threats, controls and 
 
 SecureArch is by [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait who leads security architecture at one of the largest financial institutions in the country and chairs cybersecurity risk committees in the financial sector in Kuwait and the Arabian Gulf.
 
-Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). When a reference behind one of the ten controls has a new edition, such as ISO 27001 or the CIS Controls, its number is corrected in the tool and the references of the chapter are then read against it. It adds:
+Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). The ten controls carry their numbers in ISO 27001, the CIS Controls and other references. When one of these has a new edition, the number changes in the tool and in the references of the chapter. It adds:
 
 - Ten common controls, which of them a drawing can show and which need other evidence (chapter 5, Principles of Security Engineering and Risk)
 - The usual threats of 26 types of component, from the firewall to the log store, and the controls that answer them (chapter 8, Network and Cloud Security, Residency and Sovereignty)
@@ -128,7 +128,7 @@ The [About page](https://siteq8.github.io/SecureArch/about/) shows where each of
 
 تستخدم معلومات الأداة في تحديث كتابه [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/).
 
-حين تصدر نسخة جديدة من مرجع أحد الضوابط العشرة، مثل ISO 27001 أو ضوابط CIS، يصحح رقمه في الأداة ثم تراجع عليه خريطة الأطر في آخر الفصل.
+للضوابط العشرة أرقام في ISO 27001 وضوابط CIS وغيرهما، فإذا صدرت نسخة جديدة من مرجع منها تغير الرقم في الأداة وفي خريطة الأطر في آخر الفصل.
 
 - عشرة ضوابط شائعة، ما يظهر منها في رسم النظام وما يحتاج إلى دليل آخر (الفصل 4، الحوكمة والسياسات والأطر والامتثال)
 - التهديدات المعتادة لستة وعشرين نوعا من المكونات، من جدار الحماية إلى مخزن السجلات، والضوابط التي تقابلها (الفصل 7، أمن الشبكات)
